@@ -1,0 +1,312 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Listener Availability &amp; Points — SafeCircle</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="3ad66b9c596fc4ab===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#002540',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#133B5C',
+        'light-on-primary-container': '#CFE4FF',
+        'light-secondary': '#006B55',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D3F7EA',
+        'light-on-secondary-container': '#00382B',
+        'light-tertiary': '#7D5723',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFEEDE',
+        'light-on-tertiary-container': '#462A00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#690005',
+        'light-background': '#F7F9FC',
+        'light-on-background': '#191C1E',
+        'light-surface': '#F7F9FC',
+        'light-surface-dim': '#D8DADD',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F4F7',
+        'light-surface-container': '#ECEEF1',
+        'light-surface-container-high': '#E6E8EB',
+        'light-surface-container-highest': '#E0E3E6',
+        'light-on-surface': '#191C1E',
+        'light-surface-variant': '#DFE3EB',
+        'light-on-surface-variant': '#42474E',
+        'light-outline': '#73777F',
+        'light-outline-variant': '#C2C7CF',
+        'light-inverse-surface': '#2D3133',
+        'light-inverse-on-surface': '#EFF1F4',
+        'light-inverse-primary': '#A6CAF2',
+        'dark-primary': '#A6CAF2',
+        'dark-on-primary': '#063353',
+        'dark-primary-container': '#133B5C',
+        'dark-on-primary-container': '#CFE4FF',
+        'dark-secondary': '#78D8BA',
+        'dark-on-secondary': '#00382B',
+        'dark-secondary-container': '#005140',
+        'dark-on-secondary-container': '#B9FFE6',
+        'dark-tertiary': '#F0BD7F',
+        'dark-on-tertiary': '#462A00',
+        'dark-tertiary-container': '#62400C',
+        'dark-on-tertiary-container': '#FFEEDE',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101416',
+        'dark-on-background': '#E0E3E6',
+        'dark-surface': '#101416',
+        'dark-surface-dim': '#101416',
+        'dark-surface-bright': '#363A3C',
+        'dark-surface-container-lowest': '#0B0F11',
+        'dark-surface-container-low': '#191C1E',
+        'dark-surface-container': '#1D2022',
+        'dark-surface-container-high': '#272A2D',
+        'dark-surface-container-highest': '#323538',
+        'dark-on-surface': '#E0E3E6',
+        'dark-surface-variant': '#42474E',
+        'dark-on-surface-variant': '#C2C7CF',
+        'dark-outline': '#8C9198',
+        'dark-outline-variant': '#42474E',
+        'dark-inverse-surface': '#E0E3E6',
+        'dark-inverse-on-surface': '#2D3133',
+        'dark-inverse-primary': '#3E6184',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.15px', fontWeight: '500' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '500' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&amp;family=Lato:wght@400;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+    <!-- Listener Shell Header -->
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant sticky top-0 z-30">
+      <div class="max-w-[1200px] mx-auto px-gutter-md md:px-page-margin py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <a href="../landing-safety/LandingAndSafety.html" class="flex items-center gap-gutter-sm text-light-primary">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-primary text-light-on-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shield_with_heart</span>
+          </span>
+          <span class="font-title text-title-lg text-light-primary">SafeCircle</span>
+        </a>
+
+        <nav aria-label="Listener navigation" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="../listener-training/ListenerTrainingAndQuiz.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Training &amp; quiz</a>
+          <a href="../listener-availability/ListenerAvailability.html" class="font-label text-label-lg text-light-primary border-b-2 border-light-primary pb-1">Availability &amp; requests</a>
+          <a href="../private-chat/PrivatePeerChat.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Active chat</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <span class="px-gutter-md py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">
+            Approved: WarmHarbor-19
+          </span>
+          <a href="../auth-onboarding/AuthAndOnboarding.html" class="px-gutter-lg py-2.5 rounded-full bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low">
+            Sign out
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-[1200px] w-full mx-auto px-gutter-md md:px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+      <!-- Availability Control Bar -->
+      <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <h1 class="font-headline text-headline-md text-light-primary">Listener availability</h1>
+            <span id="availabilityBadge" class="px-gutter-md py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">Online · Accepting 1 session</span>
+          </div>
+          <p class="font-body text-body-md text-light-on-surface-variant">
+            Languages: English, Hindi · Concurrency limit: 1 active session at a time.
+          </p>
+        </div>
+
+        <button id="toggleAvailBtn" type="button" onclick="toggleAvailability()" class="px-gutter-lg py-2.5 rounded-full bg-light-surface-container-lowest text-light-primary border border-light-outline-variant hover:bg-light-surface-container-low font-label text-label-lg">
+          Go offline
+        </button>
+      </section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <!-- Incoming Request Queue (Limited Context per FR-LIST-05) -->
+        <section class="lg:col-span-7 flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-light-primary">Incoming match offer</h2>
+
+          <article id="incomingOfferCard" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-mono text-mono-md text-light-primary bg-light-surface-container-low px-gutter-sm py-0.5 rounded-sm">QuietCedar-42</span>
+                <span class="font-label text-label-md text-light-on-surface-variant">Waiting 2m 14s</span>
+              </div>
+              <span class="px-gutter-md py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">Text only</span>
+            </header>
+
+            <div class="grid grid-cols-2 gap-gutter-md">
+              <div>
+                <p class="font-label text-label-md text-light-on-surface-variant">Topic</p>
+                <p class="font-title text-title-md text-light-on-surface">Work &amp; burnout</p>
+              </div>
+              <div>
+                <p class="font-label text-label-md text-light-on-surface-variant">Language</p>
+                <p class="font-title text-title-md text-light-on-surface">English</p>
+              </div>
+            </div>
+
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Declining returns this request to the eligible queue without penalty to your standing.
+            </p>
+
+            <footer class="flex flex-wrap items-center justify-end gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+              <button type="button" onclick="declineOffer()" class="px-gutter-lg py-2.5 rounded-full bg-light-surface-container-lowest text-light-primary border border-light-outline-variant hover:bg-light-surface-container-low font-label text-label-lg">
+                Decline
+              </button>
+              <a href="../private-chat/PrivatePeerChat.html" class="px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg">
+                Accept &amp; open chat
+              </a>
+            </footer>
+          </article>
+
+          <div id="emptyOfferCard" class="hidden bg-light-surface-container-low border border-light-outline-variant rounded-lg p-gutter-xl text-center flex flex-col items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[28px] text-light-on-surface-variant" aria-hidden="true">inbox</span>
+            <p class="font-title text-title-md text-light-on-surface">No active match offers</p>
+            <p class="font-body text-body-md text-light-on-surface-variant">You will see the next compatible Talker request here while online.</p>
+            <button type="button" onclick="restoreOffer()" class="mt-gutter-xs px-gutter-lg py-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest font-label text-label-md text-light-primary">
+              Simulate next offer
+            </button>
+          </div>
+        </section>
+
+        <!-- Non-Monetary Recognition Points Ledger (FR-REWARD-01 / 02) -->
+        <aside class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
+            <div>
+              <h2 class="font-title text-title-lg text-light-on-surface">Recognition points</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant">Non-monetary volunteer recognition only</p>
+            </div>
+            <span class="font-headline text-headline-md text-light-secondary tabular-nums">140 pts</span>
+          </header>
+
+          <div class="divide-y divide-light-outline-variant">
+            <div class="py-gutter-sm flex items-center justify-between gap-gutter-sm">
+              <div>
+                <p class="font-body text-body-md text-light-on-surface">Completed session #SES-891</p>
+                <p class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">02 Dec 2026</p>
+              </div>
+              <span class="font-mono text-mono-md text-light-secondary tabular-nums">+20 pts</span>
+            </div>
+            <div class="py-gutter-sm flex items-center justify-between gap-gutter-sm">
+              <div>
+                <p class="font-body text-body-md text-light-on-surface">Completed session #SES-874</p>
+                <p class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">29 Nov 2026</p>
+              </div>
+              <span class="font-mono text-mono-md text-light-secondary tabular-nums">+20 pts</span>
+            </div>
+            <div class="pt-gutter-sm flex items-center justify-between gap-gutter-sm">
+              <div>
+                <p class="font-body text-body-md text-light-on-surface">Training &amp; approval milestone</p>
+                <p class="font-mono text-mono-md text-light-on-surface-variant tabular-nums">15 Nov 2026</p>
+              </div>
+              <span class="font-mono text-mono-md text-light-secondary tabular-nums">+100 pts</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    var isOnline = true;
+    function toggleAvailability() {
+      isOnline = !isOnline;
+      var badge = document.getElementById('availabilityBadge');
+      var btn = document.getElementById('toggleAvailBtn');
+      if (isOnline) {
+        badge.textContent = 'Online · Accepting 1 session';
+        badge.className = 'px-gutter-md py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md';
+        btn.textContent = 'Go offline';
+      } else {
+        badge.textContent = 'Offline · Paused';
+        badge.className = 'px-gutter-md py-0.5 rounded-full bg-light-surface-container-high text-light-on-surface font-label text-label-md';
+        btn.textContent = 'Go online';
+      }
+    }
+    function declineOffer() {
+      document.getElementById('incomingOfferCard').classList.add('hidden');
+      document.getElementById('emptyOfferCard').classList.remove('hidden');
+    }
+    function restoreOffer() {
+      document.getElementById('emptyOfferCard').classList.add('hidden');
+      document.getElementById('incomingOfferCard').classList.remove('hidden');
+    }
+  </script>
+
+
+</body></html>

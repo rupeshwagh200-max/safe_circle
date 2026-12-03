@@ -1,0 +1,309 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Safety Case Queue — SafeCircle Admin</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="3ad66b9c596fc4ab===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#002540',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#133B5C',
+        'light-on-primary-container': '#CFE4FF',
+        'light-secondary': '#006B55',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D3F7EA',
+        'light-on-secondary-container': '#00382B',
+        'light-tertiary': '#7D5723',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFEEDE',
+        'light-on-tertiary-container': '#462A00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#690005',
+        'light-background': '#F7F9FC',
+        'light-on-background': '#191C1E',
+        'light-surface': '#F7F9FC',
+        'light-surface-dim': '#D8DADD',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F4F7',
+        'light-surface-container': '#ECEEF1',
+        'light-surface-container-high': '#E6E8EB',
+        'light-surface-container-highest': '#E0E3E6',
+        'light-on-surface': '#191C1E',
+        'light-surface-variant': '#DFE3EB',
+        'light-on-surface-variant': '#42474E',
+        'light-outline': '#73777F',
+        'light-outline-variant': '#C2C7CF',
+        'light-inverse-surface': '#2D3133',
+        'light-inverse-on-surface': '#EFF1F4',
+        'light-inverse-primary': '#A6CAF2',
+        'dark-primary': '#A6CAF2',
+        'dark-on-primary': '#063353',
+        'dark-primary-container': '#133B5C',
+        'dark-on-primary-container': '#CFE4FF',
+        'dark-secondary': '#78D8BA',
+        'dark-on-secondary': '#00382B',
+        'dark-secondary-container': '#005140',
+        'dark-on-secondary-container': '#B9FFE6',
+        'dark-tertiary': '#F0BD7F',
+        'dark-on-tertiary': '#462A00',
+        'dark-tertiary-container': '#62400C',
+        'dark-on-tertiary-container': '#FFEEDE',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101416',
+        'dark-on-background': '#E0E3E6',
+        'dark-surface': '#101416',
+        'dark-surface-dim': '#101416',
+        'dark-surface-bright': '#363A3C',
+        'dark-surface-container-lowest': '#0B0F11',
+        'dark-surface-container-low': '#191C1E',
+        'dark-surface-container': '#1D2022',
+        'dark-surface-container-high': '#272A2D',
+        'dark-surface-container-highest': '#323538',
+        'dark-on-surface': '#E0E3E6',
+        'dark-surface-variant': '#42474E',
+        'dark-on-surface-variant': '#C2C7CF',
+        'dark-outline': '#8C9198',
+        'dark-outline-variant': '#42474E',
+        'dark-inverse-surface': '#E0E3E6',
+        'dark-inverse-on-surface': '#2D3133',
+        'dark-inverse-primary': '#3E6184',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.15px', fontWeight: '500' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '500' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&amp;family=Lato:wght@400;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+    <!-- Admin Portal Header -->
+    <header class="bg-light-primary text-light-on-primary sticky top-0 z-30">
+      <div class="max-w-[1200px] mx-auto px-gutter-md md:px-page-margin py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <a href="../landing-safety/LandingAndSafety.html" class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">admin_panel_settings</span>
+          <span class="font-title text-title-lg">SafeCircle Admin</span>
+        </a>
+
+        <nav aria-label="Admin navigation" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="../admin-safety/AdminSafetyQueue.html" class="font-label text-label-lg text-light-on-primary border-b-2 border-light-on-primary pb-1">Safety cases</a>
+          <a href="../admin-operations/AdminOperations.html" class="font-label text-label-lg text-light-on-primary-container hover:text-light-on-primary">Listener review &amp; ops</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <span class="hidden sm:inline font-label text-label-md text-light-on-primary-container">Role: Trust &amp; Safety Admin</span>
+          <a href="../auth-onboarding/AuthAndOnboarding.html" class="px-gutter-lg py-2 rounded-full bg-light-primary-container text-light-on-primary border border-light-on-primary-container font-label text-label-md hover:opacity-90">
+            Sign out
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-[1200px] w-full mx-auto px-gutter-md md:px-page-margin py-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+        <div>
+          <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-primary">Trust &amp; Safety case queue</h1>
+          <p class="font-body text-body-md text-light-on-surface-variant">
+            Restricted access · Every evidence view and account action is recorded in the immutable audit log.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-gutter-xs" role="group" aria-label="Filter cases by severity">
+          <button type="button" onclick="filterCases(&#39;all&#39;, this)" class="case-filter px-gutter-md py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container border border-light-secondary font-label text-label-md">All (3)</button>
+          <button type="button" onclick="filterCases(&#39;high&#39;, this)" class="case-filter px-gutter-md py-1.5 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-label text-label-md">High severity</button>
+          <button type="button" onclick="filterCases(&#39;medium&#39;, this)" class="case-filter px-gutter-md py-1.5 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-label text-label-md">Medium</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+        <!-- Case List -->
+        <section class="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg divide-y divide-light-outline-variant">
+          <button type="button" onclick="selectCase(&#39;SC-4082&#39;, &#39;High&#39;, &#39;Urgent safety concern&#39;, &#39;WarmHarbor-19&#39;, &#39;23:18 · Unassigned&#39;)" data-severity="high" class="case-row w-full text-left p-gutter-lg hover:bg-light-surface-container-low flex items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-mono text-mono-md text-light-primary tabular-nums">#SC-4082</span>
+                <span class="px-gutter-sm py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-md">High</span>
+              </div>
+              <p class="font-title text-title-md text-light-on-surface">Urgent safety concern</p>
+              <p class="font-body text-body-md text-light-on-surface-variant">Session #SES-902 · Reported 23:18 · Unassigned</p>
+            </div>
+            <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </button>
+
+          <button type="button" onclick="selectCase(&#39;SC-4079&#39;, &#39;Medium&#39;, &#39;Boundary violation or clinical advice&#39;, &#39;CalmRiver-07&#39;, &#39;21:04 · Assigned: You&#39;)" data-severity="medium" class="case-row w-full text-left p-gutter-lg hover:bg-light-surface-container-low flex items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-mono text-mono-md text-light-primary tabular-nums">#SC-4079</span>
+                <span class="px-gutter-sm py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md">Medium</span>
+              </div>
+              <p class="font-title text-title-md text-light-on-surface">Boundary violation or clinical advice</p>
+              <p class="font-body text-body-md text-light-on-surface-variant">Session #SES-895 · Reported 21:04 · Investigating</p>
+            </div>
+            <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </button>
+
+          <button type="button" onclick="selectCase(&#39;SC-4071&#39;, &#39;Medium&#39;, &#39;Requesting personal contact details&#39;, &#39;QuietLeaf-12&#39;, &#39;18:40 · Triaged&#39;)" data-severity="medium" class="case-row w-full text-left p-gutter-lg hover:bg-light-surface-container-low flex items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="font-mono text-mono-md text-light-primary tabular-nums">#SC-4071</span>
+                <span class="px-gutter-sm py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md">Medium</span>
+              </div>
+              <p class="font-title text-title-md text-light-on-surface">Requesting personal contact details</p>
+              <p class="font-body text-body-md text-light-on-surface-variant">Session #SES-882 · Reported 18:40 · Triaged</p>
+            </div>
+            <span class="material-symbols-outlined text-light-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </button>
+        </section>
+
+        <!-- Case Inspector -->
+        <aside class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
+            <h2 id="caseTitle" class="font-headline text-headline-sm text-light-primary">Case #SC-4082</h2>
+            <span id="caseSeverity" class="px-gutter-sm py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-md">High</span>
+          </header>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <p id="caseCategory" class="font-title text-title-md text-light-on-surface">Urgent safety concern</p>
+            <p id="caseMeta" class="font-body text-body-md text-light-on-surface-variant">Reported 23:18 · Unassigned</p>
+          </div>
+
+          <div class="bg-light-surface-container-low rounded-md p-gutter-md border border-light-outline-variant">
+            <p class="font-label text-label-md text-light-on-surface mb-gutter-xs">Permitted case evidence</p>
+            <p id="caseSubject" class="font-body text-body-md text-light-on-surface-variant">
+              Reported participant: <span class="font-mono text-mono-md text-light-on-surface">WarmHarbor-19</span>. Reporter indicated urgent safety concern; external helpline guidance displayed automatically.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="caseReason" class="font-label text-label-md text-light-on-surface">Action rationale (required for audit log)</label>
+            <textarea id="caseReason" rows="2" placeholder="Record triage decision or suspension rationale..." class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md p-gutter-sm"></textarea>
+          </div>
+
+          <p id="caseActionStatus" class="hidden font-label text-label-md text-light-secondary"></p>
+
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+            <button type="button" onclick="takeCaseAction(&#39;Assigned to you&#39;)" class="px-gutter-md py-2 rounded-full border border-light-outline-variant font-label text-label-md text-light-primary hover:bg-light-surface-container-low">
+              Assign to me
+            </button>
+            <div class="flex items-center gap-gutter-sm">
+              <button type="button" onclick="takeCaseAction(&#39;Account suspended &amp; logged&#39;)" class="px-gutter-md py-2 rounded-full bg-light-error text-light-on-error font-label text-label-md">
+                Suspend account
+              </button>
+              <button type="button" onclick="takeCaseAction(&#39;Case resolved &amp; archived&#39;)" class="px-gutter-md py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-md">
+                Resolve case
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function filterCases(sev, btn) {
+      document.querySelectorAll('.case-filter').forEach(function (el) {
+        el.className = 'case-filter px-gutter-md py-1.5 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant font-label text-label-md';
+      });
+      btn.className = 'case-filter px-gutter-md py-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container border border-light-secondary font-label text-label-md';
+      document.querySelectorAll('.case-row').forEach(function (row) {
+        if (sev === 'all' || row.getAttribute('data-severity') === sev) {
+          row.classList.remove('hidden');
+        } else {
+          row.classList.add('hidden');
+        }
+      });
+    }
+    function selectCase(id, sev, cat, subj, meta) {
+      document.getElementById('caseTitle').textContent = 'Case #' + id;
+      var sevEl = document.getElementById('caseSeverity');
+      sevEl.textContent = sev;
+      sevEl.className = sev === 'High'
+        ? 'px-gutter-sm py-0.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-md'
+        : 'px-gutter-sm py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-md';
+      document.getElementById('caseCategory').textContent = cat;
+      document.getElementById('caseMeta').textContent = meta;
+      document.getElementById('caseSubject').innerHTML = 'Reported participant: <span class="font-mono text-mono-md text-light-on-surface">' + subj + '</span>. Evidence access logged to immutable audit trail.';
+      document.getElementById('caseActionStatus').classList.add('hidden');
+    }
+    function takeCaseAction(msg) {
+      var st = document.getElementById('caseActionStatus');
+      st.textContent = msg + ' (Audit event recorded).';
+      st.classList.remove('hidden');
+    }
+  </script>
+
+
+</body></html>

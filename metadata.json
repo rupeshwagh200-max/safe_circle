@@ -1,0 +1,8 @@
+{
+  "name": "SafeCircle",
+  "description": "Anonymous peer-to-peer emotional support web platform connecting adult Talkers with trained, approved volunteer Listeners.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

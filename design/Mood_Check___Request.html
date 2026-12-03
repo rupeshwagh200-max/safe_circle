@@ -1,0 +1,357 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mood Check &amp; Request — SafeCircle</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="3ad66b9c596fc4ab===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#002540',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#133B5C',
+        'light-on-primary-container': '#CFE4FF',
+        'light-secondary': '#006B55',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D3F7EA',
+        'light-on-secondary-container': '#00382B',
+        'light-tertiary': '#7D5723',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFEEDE',
+        'light-on-tertiary-container': '#462A00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#690005',
+        'light-background': '#F7F9FC',
+        'light-on-background': '#191C1E',
+        'light-surface': '#F7F9FC',
+        'light-surface-dim': '#D8DADD',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F4F7',
+        'light-surface-container': '#ECEEF1',
+        'light-surface-container-high': '#E6E8EB',
+        'light-surface-container-highest': '#E0E3E6',
+        'light-on-surface': '#191C1E',
+        'light-surface-variant': '#DFE3EB',
+        'light-on-surface-variant': '#42474E',
+        'light-outline': '#73777F',
+        'light-outline-variant': '#C2C7CF',
+        'light-inverse-surface': '#2D3133',
+        'light-inverse-on-surface': '#EFF1F4',
+        'light-inverse-primary': '#A6CAF2',
+        'dark-primary': '#A6CAF2',
+        'dark-on-primary': '#063353',
+        'dark-primary-container': '#133B5C',
+        'dark-on-primary-container': '#CFE4FF',
+        'dark-secondary': '#78D8BA',
+        'dark-on-secondary': '#00382B',
+        'dark-secondary-container': '#005140',
+        'dark-on-secondary-container': '#B9FFE6',
+        'dark-tertiary': '#F0BD7F',
+        'dark-on-tertiary': '#462A00',
+        'dark-tertiary-container': '#62400C',
+        'dark-on-tertiary-container': '#FFEEDE',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101416',
+        'dark-on-background': '#E0E3E6',
+        'dark-surface': '#101416',
+        'dark-surface-dim': '#101416',
+        'dark-surface-bright': '#363A3C',
+        'dark-surface-container-lowest': '#0B0F11',
+        'dark-surface-container-low': '#191C1E',
+        'dark-surface-container': '#1D2022',
+        'dark-surface-container-high': '#272A2D',
+        'dark-surface-container-highest': '#323538',
+        'dark-on-surface': '#E0E3E6',
+        'dark-surface-variant': '#42474E',
+        'dark-on-surface-variant': '#C2C7CF',
+        'dark-outline': '#8C9198',
+        'dark-outline-variant': '#42474E',
+        'dark-inverse-surface': '#E0E3E6',
+        'dark-inverse-on-surface': '#2D3133',
+        'dark-inverse-primary': '#3E6184',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.15px', fontWeight: '500' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '500' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&amp;family=Lato:wght@400;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+    <!-- Task Flow Header -->
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant sticky top-0 z-30">
+      <div class="max-w-[1200px] mx-auto px-gutter-md md:px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <a href="../talker-dashboard/TalkerDashboard.html" class="inline-flex items-center gap-gutter-xs text-light-on-surface-variant hover:text-light-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+            <span>Back</span>
+          </a>
+          <span class="text-light-outline-variant">|</span>
+          <span class="font-title text-title-md text-light-primary">Request a peer listener</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-md">
+          <span class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant">
+            <span class="material-symbols-outlined text-[16px] text-light-secondary" aria-hidden="true">badge</span>
+            <span class="font-mono text-mono-md text-light-on-surface">QuietCedar-42</span>
+          </span>
+          <a href="../landing-safety/LandingAndSafety.html#helplines" class="font-label text-label-md text-light-error hover:underline">
+            Verified helplines
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main 2-Step Split Panel -->
+    <main class="flex-1 max-w-[1200px] w-full mx-auto px-gutter-md md:px-page-margin py-gutter-xl">
+      <!-- Request Form View -->
+      <div id="requestFormView" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <!-- Step 1: Non-Diagnostic Mood Check -->
+        <section class="lg:col-span-5 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-secondary">Step 1 · Optional reflection</span>
+            <h1 class="font-headline text-headline-md text-light-primary">How are you arriving today?</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Take a moment to check in with yourself before starting a conversation.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-gutter-sm" role="group" aria-label="Current mood reflection">
+            <button type="button" onclick="toggleMoodChip(this)" aria-pressed="true" data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" class="mood-chip inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-secondary-container text-light-on-secondary-container border border-light-secondary font-label text-label-md">
+              <span aria-hidden="true">😮‍💨</span>
+              <span>Overwhelmed</span>
+            </button>
+            <button type="button" onclick="toggleMoodChip(this)" aria-pressed="false" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" class="mood-chip inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-primary font-label text-label-md">
+              <span aria-hidden="true">😔</span>
+              <span>Lonely</span>
+            </button>
+            <button type="button" onclick="toggleMoodChip(this)" aria-pressed="false" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" class="mood-chip inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-primary font-label text-label-md">
+              <span aria-hidden="true">😟</span>
+              <span>Anxious</span>
+            </button>
+            <button type="button" onclick="toggleMoodChip(this)" aria-pressed="false" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" class="mood-chip inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-primary font-label text-label-md">
+              <span aria-hidden="true">💬</span>
+              <span>Just need to vent</span>
+            </button>
+            <button type="button" onclick="toggleMoodChip(this)" aria-pressed="false" data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" class="mood-chip inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-primary font-label text-label-md">
+              <span aria-hidden="true">🪫</span>
+              <span>Drained</span>
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="reflectionNote" class="font-label text-label-md text-light-on-surface">Private note (optional, not shared)</label>
+            <textarea id="reflectionNote" rows="3" placeholder="A few words for yourself about what&#39;s on your mind..." class="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md p-gutter-md focus:border-light-primary focus:ring-light-primary"></textarea>
+          </div>
+
+          <!-- COMPONENT: alert-info -->
+          <div role="alert" data-component-id="alert-info" data-component-type="alert" data-component-variant="info" class="flex items-start gap-gutter-sm p-gutter-md rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-on-surface">
+            <span class="material-symbols-outlined text-[18px] text-light-primary shrink-0 mt-0.5" aria-hidden="true">info</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              This mood check is a personal reflection—not a clinical diagnosis, risk score, or automated crisis assessment.
+            </p>
+          </div>
+        </section>
+
+        <!-- Step 2: Language, Topic & Submit -->
+        <section class="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-label text-label-md text-light-secondary">Step 2 · Matching preferences</span>
+            <h2 class="font-headline text-headline-md text-light-primary">Choose your language and topic</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Only your selected topic, language, and pseudonym are shown to an eligible volunteer listener.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <label for="languageSelect" class="font-label text-label-lg text-light-on-surface">Preferred language</label>
+            <select id="languageSelect" class="w-full sm:w-72 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-lg py-2.5 px-gutter-md focus:border-light-primary focus:ring-light-primary">
+              <option value="English" selected>English</option>
+              <option value="Hindi">Hindi (हिन्दी)</option>
+              <option value="Tamil">Tamil (தமிழ்)</option>
+              <option value="Bengali">Bengali (বাংলা)</option>
+              <option value="Marathi">Marathi (मराठी)</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-lg text-light-on-surface">Conversation topic</span>
+            <div class="flex flex-wrap gap-gutter-sm" role="group" aria-label="Conversation topic">
+              <button type="button" onclick="selectTopic(this)" aria-pressed="true" class="topic-chip inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-secondary-container text-light-on-secondary-container border border-light-secondary font-label text-label-md">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+                <span>Work &amp; burnout</span>
+              </button>
+              <button type="button" onclick="selectTopic(this)" aria-pressed="false" class="topic-chip inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-primary font-label text-label-md">
+                <span>Loneliness</span>
+              </button>
+              <button type="button" onclick="selectTopic(this)" aria-pressed="false" class="topic-chip inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-primary font-label text-label-md">
+                <span>Family &amp; relationships</span>
+              </button>
+              <button type="button" onclick="selectTopic(this)" aria-pressed="false" class="topic-chip inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-primary font-label text-label-md">
+                <span>Life transitions</span>
+              </button>
+              <button type="button" onclick="selectTopic(this)" aria-pressed="false" class="topic-chip inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-primary font-label text-label-md">
+                <span>Academic pressure</span>
+              </button>
+              <button type="button" onclick="selectTopic(this)" aria-pressed="false" class="topic-chip inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-primary font-label text-label-md">
+                <span>Everyday stress</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-light-surface-container-low rounded-md p-gutter-md flex items-start gap-gutter-md border border-light-outline-variant">
+            <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant shrink-0 mt-0.5" aria-hidden="true">schedule</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <p class="font-title text-title-md text-light-on-surface">Honest matching wait</p>
+              <p class="font-body text-body-md text-light-on-surface-variant">
+                Matching depends on trained volunteer listeners currently online in your language and may take a few minutes. You can revise or cancel your request at any time.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm border-t border-light-outline-variant">
+            <span class="font-body text-body-md text-light-on-surface-variant">Chat mode: Private text-only</span>
+            <!-- COMPONENT: button-primary -->
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="showWaitingRoom()" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Find a peer listener</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Waiting Room State (Hidden by default until submitted) -->
+      <div id="waitingRoomView" class="hidden max-w-xl mx-auto bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-lg text-center items-center">
+        <span class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-light-secondary-container text-light-on-secondary-container">
+          <span class="material-symbols-outlined text-[28px]" aria-hidden="true">hourglass_top</span>
+        </span>
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 class="font-headline text-headline-md text-light-primary">Looking for an available listener</h2>
+          <p class="font-body text-body-lg text-light-on-surface-variant">
+            Your request is in the queue. We cannot guarantee an immediate match, and we will notify you as soon as an approved listener accepts.
+          </p>
+        </div>
+        <div class="w-full bg-light-surface-container-low rounded-md p-gutter-md flex items-center justify-between text-left border border-light-outline-variant">
+          <div>
+            <p class="font-label text-label-md text-light-outline">Selected preferences</p>
+            <p id="waitingSummary" class="font-title text-title-md text-light-on-surface">English · Work &amp; burnout</p>
+          </div>
+          <span class="font-mono text-mono-md text-light-secondary tabular-nums">Pending</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-gutter-md">
+          <button type="button" onclick="cancelWaitingRoom()" class="px-gutter-lg py-2.5 rounded-full bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low">
+            Revise or cancel request
+          </button>
+          <a href="../private-chat/PrivatePeerChat.html" class="px-gutter-lg py-2.5 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-lg hover:opacity-90">
+            Enter matched session
+          </a>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function toggleMoodChip(btn) {
+      var pressed = btn.getAttribute('aria-pressed') === 'true';
+      btn.setAttribute('aria-pressed', pressed ? 'false' : 'true');
+      if (!pressed) {
+        btn.className = 'mood-chip inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-secondary-container text-light-on-secondary-container border border-light-secondary font-label text-label-md';
+      } else {
+        btn.className = 'mood-chip inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-primary font-label text-label-md';
+      }
+    }
+    var selectedTopic = 'Work & burnout';
+    function selectTopic(btn) {
+      document.querySelectorAll('.topic-chip').forEach(function (el) {
+        el.setAttribute('aria-pressed', 'false');
+        el.className = 'topic-chip inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-surface-container-lowest text-light-on-surface-variant border border-light-outline-variant hover:border-light-primary font-label text-label-md';
+      });
+      btn.setAttribute('aria-pressed', 'true');
+      btn.className = 'topic-chip inline-flex items-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-secondary-container text-light-on-secondary-container border border-light-secondary font-label text-label-md';
+      selectedTopic = btn.textContent.trim();
+    }
+    function showWaitingRoom() {
+      var lang = document.getElementById('languageSelect').value;
+      document.getElementById('waitingSummary').textContent = lang + ' · ' + selectedTopic;
+      document.getElementById('requestFormView').classList.add('hidden');
+      document.getElementById('waitingRoomView').classList.remove('hidden');
+    }
+    function cancelWaitingRoom() {
+      document.getElementById('waitingRoomView').classList.add('hidden');
+      document.getElementById('requestFormView').classList.remove('hidden');
+    }
+  </script>
+
+
+</body></html>

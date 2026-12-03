@@ -1,0 +1,305 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Talker Dashboard — SafeCircle</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="3ad66b9c596fc4ab===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#002540',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#133B5C',
+        'light-on-primary-container': '#CFE4FF',
+        'light-secondary': '#006B55',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D3F7EA',
+        'light-on-secondary-container': '#00382B',
+        'light-tertiary': '#7D5723',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFEEDE',
+        'light-on-tertiary-container': '#462A00',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#690005',
+        'light-background': '#F7F9FC',
+        'light-on-background': '#191C1E',
+        'light-surface': '#F7F9FC',
+        'light-surface-dim': '#D8DADD',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F4F7',
+        'light-surface-container': '#ECEEF1',
+        'light-surface-container-high': '#E6E8EB',
+        'light-surface-container-highest': '#E0E3E6',
+        'light-on-surface': '#191C1E',
+        'light-surface-variant': '#DFE3EB',
+        'light-on-surface-variant': '#42474E',
+        'light-outline': '#73777F',
+        'light-outline-variant': '#C2C7CF',
+        'light-inverse-surface': '#2D3133',
+        'light-inverse-on-surface': '#EFF1F4',
+        'light-inverse-primary': '#A6CAF2',
+        'dark-primary': '#A6CAF2',
+        'dark-on-primary': '#063353',
+        'dark-primary-container': '#133B5C',
+        'dark-on-primary-container': '#CFE4FF',
+        'dark-secondary': '#78D8BA',
+        'dark-on-secondary': '#00382B',
+        'dark-secondary-container': '#005140',
+        'dark-on-secondary-container': '#B9FFE6',
+        'dark-tertiary': '#F0BD7F',
+        'dark-on-tertiary': '#462A00',
+        'dark-tertiary-container': '#62400C',
+        'dark-on-tertiary-container': '#FFEEDE',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101416',
+        'dark-on-background': '#E0E3E6',
+        'dark-surface': '#101416',
+        'dark-surface-dim': '#101416',
+        'dark-surface-bright': '#363A3C',
+        'dark-surface-container-lowest': '#0B0F11',
+        'dark-surface-container-low': '#191C1E',
+        'dark-surface-container': '#1D2022',
+        'dark-surface-container-high': '#272A2D',
+        'dark-surface-container-highest': '#323538',
+        'dark-on-surface': '#E0E3E6',
+        'dark-surface-variant': '#42474E',
+        'dark-on-surface-variant': '#C2C7CF',
+        'dark-outline': '#8C9198',
+        'dark-outline-variant': '#42474E',
+        'dark-inverse-surface': '#E0E3E6',
+        'dark-inverse-on-surface': '#2D3133',
+        'dark-inverse-primary': '#3E6184',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.15px', fontWeight: '500' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '500' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&amp;family=Lato:wght@400;700&amp;family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+    <!-- App Shell Header -->
+    <header class="bg-light-surface-container-lowest border-b border-light-outline-variant sticky top-0 z-30">
+      <div class="max-w-[1200px] mx-auto px-gutter-md md:px-page-margin py-gutter-md flex items-center justify-between gap-gutter-lg">
+        <a href="../landing-safety/LandingAndSafety.html" class="flex items-center gap-gutter-sm text-light-primary">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-primary text-light-on-primary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shield_with_heart</span>
+          </span>
+          <span class="font-title text-title-lg text-light-primary">SafeCircle</span>
+        </a>
+
+        <nav aria-label="Talker navigation" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="../talker-dashboard/TalkerDashboard.html" class="font-label text-label-lg text-light-primary border-b-2 border-light-primary pb-1">Dashboard</a>
+          <a href="../talker-request/MoodCheckAndRequest.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Request listener</a>
+          <a href="../private-chat/PrivatePeerChat.html" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Active chat</a>
+          <a href="../landing-safety/LandingAndSafety.html#helplines" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-primary">Helplines</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <span class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant">
+            <span class="font-mono text-mono-md text-light-on-surface">QuietCedar-42</span>
+          </span>
+          <a href="../auth-onboarding/AuthAndOnboarding.html" class="px-gutter-lg py-2.5 rounded-full bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low">
+            Sign out
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-[1200px] w-full mx-auto px-gutter-md md:px-page-margin py-gutter-xl flex flex-col gap-gutter-xl">
+      <!-- Top Welcome & Primary CTA -->
+      <section class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs max-w-prose">
+          <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-primary">Welcome back, QuietCedar-42</h1>
+          <p class="font-body text-body-lg text-light-on-surface-variant">
+            Your preferences and session history stay private to your account. Start a new peer-listening request whenever you need to talk.
+          </p>
+        </div>
+        <a href="../talker-request/MoodCheckAndRequest.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="shrink-0 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container font-label text-label-lg">
+          <span>Request a listener</span>
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+        </a>
+      </section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <!-- Left: Recent Sessions -->
+        <section class="lg:col-span-8 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
+            <h2 class="font-headline text-headline-md text-light-primary">Recent sessions</h2>
+            <span class="font-label text-label-md text-light-on-surface-variant">2 completed</span>
+          </header>
+
+          <div class="divide-y divide-light-outline-variant">
+            <div class="py-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="font-mono text-mono-md text-light-secondary bg-light-secondary-container px-gutter-sm py-0.5 rounded-sm">WarmHarbor-19</span>
+                  <span class="font-label text-label-md text-light-on-surface-variant">English · Work &amp; burnout</span>
+                </div>
+                <p class="font-body text-body-md text-light-on-surface-variant tabular-nums">02 Dec 2026 · 28 min · Rated helpful</p>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <a href="../private-chat/PrivatePeerChat.html" class="px-gutter-md py-2 rounded-full border border-light-outline-variant font-label text-label-md text-light-primary hover:bg-light-surface-container-low">View transcript</a>
+                <button type="button" onclick="openPrivacyModal(&#39;report&#39;)" class="px-gutter-md py-2 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-md">Report</button>
+              </div>
+            </div>
+
+            <div class="py-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="font-mono text-mono-md text-light-secondary bg-light-secondary-container px-gutter-sm py-0.5 rounded-sm">CalmRiver-07</span>
+                  <span class="font-label text-label-md text-light-on-surface-variant">Hindi · Family &amp; relationships</span>
+                </div>
+                <p class="font-body text-body-md text-light-on-surface-variant tabular-nums">24 Nov 2026 · 19 min · Feedback skipped</p>
+              </div>
+              <div class="flex items-center gap-gutter-sm">
+                <a href="../private-chat/PrivatePeerChat.html" class="px-gutter-md py-2 rounded-full border border-light-outline-variant font-label text-label-md text-light-primary hover:bg-light-surface-container-low">View transcript</a>
+                <button type="button" onclick="openPrivacyModal(&#39;report&#39;)" class="px-gutter-md py-2 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-md">Report</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right: Preferences & Privacy Controls (FR-USER-01, FR-USER-03) -->
+        <aside class="lg:col-span-4 flex flex-col gap-gutter-md">
+          <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+            <h2 class="font-title text-title-lg text-light-on-surface">Saved preferences</h2>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-on-surface-variant">Preferred languages</span>
+              <div class="flex flex-wrap gap-gutter-xs">
+                <span class="px-gutter-md py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">English</span>
+                <span class="px-gutter-md py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-md">Hindi</span>
+              </div>
+            </div>
+            <label class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant cursor-pointer">
+              <span class="font-body text-body-md text-light-on-surface">Match availability alerts</span>
+              <input type="checkbox" checked class="rounded-sm border-light-outline text-light-primary focus:ring-light-primary">
+            </label>
+          </article>
+
+          <article class="bg-light-surface-container-low border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
+            <h2 class="font-title text-title-md text-light-on-surface">Privacy &amp; account data</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">
+              Request a copy of your account data or initiate account deletion under our retention policy.
+            </p>
+            <div class="flex flex-wrap gap-gutter-sm pt-gutter-xs">
+              <button type="button" onclick="openPrivacyModal(&#39;export&#39;)" class="px-gutter-md py-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-primary hover:bg-light-surface-container">Request export</button>
+              <button type="button" onclick="openPrivacyModal(&#39;delete&#39;)" class="px-gutter-md py-2 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-md">Delete account</button>
+            </div>
+          </article>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <!-- Privacy / Report Confirmation Modal -->
+  <div id="privacyModal" class="hidden fixed inset-0 z-50 bg-light-inverse-surface/50 flex items-center justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle">
+    <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg max-w-md w-full p-gutter-lg flex flex-col gap-gutter-md shadow-lg">
+      <div class="flex items-center justify-between">
+        <h2 id="privacyModalTitle" class="font-headline text-headline-sm text-light-primary">Request recorded</h2>
+        <button type="button" onclick="closePrivacyModal()" aria-label="Close dialog" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-on-surface-variant">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <p id="privacyModalBody" class="font-body text-body-md text-light-on-surface-variant"></p>
+      <div class="flex justify-end">
+        <button type="button" onclick="closePrivacyModal()" class="px-gutter-lg py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openPrivacyModal(type) {
+      var title = document.getElementById('privacyModalTitle');
+      var body = document.getElementById('privacyModalBody');
+      if (type === 'export') {
+        title.textContent = 'Data export requested';
+        body.textContent = 'Your export request (#EXP-1042) has been recorded and routed for processing. You will be notified via your verified email.';
+      } else if (type === 'delete') {
+        title.textContent = 'Account deletion requested';
+        body.textContent = 'Your deletion request (#DEL-2091) is queued. If any active safety case is open, lawful retention rules apply before final removal.';
+      } else {
+        title.textContent = 'Post-session report created';
+        body.textContent = 'A restricted Trust & Safety case (#SC-4089) has been logged for review without exposing your legal identity.';
+      }
+      document.getElementById('privacyModal').classList.remove('hidden');
+    }
+    function closePrivacyModal() {
+      document.getElementById('privacyModal').classList.add('hidden');
+    }
+  </script>
+
+
+</body></html>
