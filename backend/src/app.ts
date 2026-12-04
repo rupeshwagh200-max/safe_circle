@@ -26,6 +26,15 @@ export function createApp() {
     })
   );
   app.use(express.json({ limit: '100kb' }));
+
+  app.get('/', (_req, res) => {
+    res.status(200).json({
+      success: true,
+      service: 'SafeCircle Backend API',
+      health: '/api/v1/health',
+    });
+  });
+
   app.use('/api/v1', apiRateLimiter);
 
   app.use('/api/v1', publicRouter);
