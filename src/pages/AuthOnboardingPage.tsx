@@ -10,6 +10,7 @@ import {
 import { LayoutHeader } from '../components/LayoutHeader';
 import { HelplinesModal } from '../components/HelplinesModal';
 import { useSafeCircle } from '../context/SafeCircleContext';
+import { apiRequest } from '../lib/apiClient';
 import { UserRole } from '../types/safecircle';
 
 export const AuthOnboardingPage: React.FC = () => {
@@ -21,6 +22,7 @@ export const AuthOnboardingPage: React.FC = () => {
     pushToast,
   } = useSafeCircle();
 
+  const [authMode, setAuthMode] = useState<'signin' | 'register'>('signin');
   const [identifier, setIdentifier] = useState(talkerAccount.contactIdentifier);
   const [otp, setOtp] = useState('482910');
   const [codeSent, setCodeSent] = useState(false);
@@ -43,6 +45,19 @@ export const AuthOnboardingPage: React.FC = () => {
   const [staffMfaCode, setStaffMfaCode] = useState('739201');
   const [staffError, setStaffError] = useState('');
 
+  const switchAuthMode = (mode: 'signin' | 'register') => {
+    setAuthMode(mode);
+    setAuthStatus(null);
+    if (mode === 'register') {
+      setIdentifier('');
+      setOtp('');
+      regenerateTalkerPseudonym();
+    } else {
+      setIdentifier(talkerAccount.contactIdentifier);
+      setOtp('482910');
+    }
+  };
+
   const handleSendCode = () => {
     if (!identifier.trim()) {
       setAuthStatus({
@@ -52,11 +67,23 @@ export const AuthOnboardingPage: React.FC = () => {
       return;
     }
     setCodeSent(true);
-    setOtp('482910');
-    setAuthStatus({
-      tone: 'success',
-      text: `Verification code sent to ${identifier}. Use 482910 for this pilot preview.`,
-    });
+    void (async () => {
+      const res = await apiRequest<{ sent: boolean; message: string; previewCode?: string }>(
+        '/api/v1/auth/otp/send',
+        {
+          method: 'POST',
+          body: JSON.stringify({ identifier: identifier.trim() }),
+        }
+      );
+      const code = res?.previewCode || '482910';
+      setOtp(code);
+      setAuthStatus({
+        tone: 'success',
+        text: res?.previewCode
+          ? `Verification code sent to ${identifier}. Use ${code} for this pilot preview.`
+          : `Verification code sent to ${identifier}. Use ${code} for this pilot preview.`,
+      });
+    })();
     window.setTimeout(() => setCodeSent(false), 3000);
   };
 
@@ -66,6 +93,13 @@ export const AuthOnboardingPage: React.FC = () => {
       setAuthStatus({
         tone: 'error',
         text: 'Too many invalid attempts. Authentication is temporarily rate-limited for account protection.',
+      });
+      return;
+    }
+    if (!identifier.trim()) {
+      setAuthStatus({
+        tone: 'error',
+        text: 'Please enter your email address or phone number.',
       });
       return;
     }
@@ -84,15 +118,25 @@ export const AuthOnboardingPage: React.FC = () => {
       });
       return;
     }
-    signInWithConsent(identifier, 'talker');
+    signInWithConsent(identifier, 'talker', otp.trim());
     setFailedAttempts(0);
     setAuthStatus({
       tone: 'success',
-      text: 'Verified and consent v1.0 recorded. Choose Talker or Volunteer Listener on the right to continue.',
+      text:
+        authMode === 'register'
+          ? 'New account registered and consent v1.0 recorded. Choose Talker or Volunteer Listener on the right to continue.'
+          : 'Verified and consent v1.0 recorded. Choose Talker or Volunteer Listener on the right to continue.',
     });
   };
 
   const handleRoleCard = (role: 'talker' | 'listener') => {
+    if (!identifier.trim()) {
+      setAuthStatus({
+        tone: 'error',
+        text: 'Please enter your email address or phone number on the left before selecting your role.',
+      });
+      return;
+    }
     if (!ageConsent) {
       setAuthStatus({
         tone: 'error',
@@ -100,7 +144,7 @@ export const AuthOnboardingPage: React.FC = () => {
       });
       return;
     }
-    signInWithConsent(identifier, role === 'talker' ? 'talker' : 'listener-applicant');
+    signInWithConsent(identifier, role === 'talker' ? 'talker' : 'listener-applicant', otp.trim() || '482910');
     if (role === 'talker') {
       navigate('talker-dashboard');
     } else {
@@ -114,7 +158,7 @@ export const AuthOnboardingPage: React.FC = () => {
       setStaffError('Enter a valid 6-digit MFA authenticator code for privileged staff access.');
       return;
     }
-    signInWithConsent('staff@safecircle.org', staffRole);
+    signInWithConsent('staff@safecircle.org', staffRole, staffMfaCode.trim());
     setStaffModalOpen(false);
     setStaffError('');
     pushToast('success', 'Staff MFA verified. Privileged audit logging is active.');
@@ -138,16 +182,52 @@ export const AuthOnboardingPage: React.FC = () => {
       <main className="flex-1 max-w-[1200px] w-full mx-auto px-4 md:px-8 py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left: Sign-in & Age 18+ Consent */}
         <section className="lg:col-span-6 bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-8 flex flex-col gap-6">
-          <div className="flex flex-col gap-1.5">
-            <span className="font-label text-label-md text-light-secondary">
-              Step 1 · Eligibility &amp; sign-in
-            </span>
-            <h1 className="font-headline text-headline-md text-light-primary">
-              Enter SafeCircle privately
-            </h1>
-            <p className="font-body text-body-md text-light-on-surface-variant">
-              Sign in with email or one-time verification. Your login identifier is never shared with Talkers or Listeners.
-            </p>
+          <div className="flex flex-col gap-3">
+            <div
+              className="grid grid-cols-2 gap-1.5 p-1 bg-light-surface-container rounded-lg"
+              role="tablist"
+              aria-label="Account mode"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={authMode === 'signin'}
+                onClick={() => switchAuthMode('signin')}
+                className={`py-2 px-3 rounded-md font-label text-label-md transition-colors ${
+                  authMode === 'signin'
+                    ? 'bg-light-surface-container-lowest text-light-primary shadow-sm'
+                    : 'text-light-on-surface-variant hover:text-light-primary'
+                }`}
+              >
+                Sign in
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={authMode === 'register'}
+                onClick={() => switchAuthMode('register')}
+                className={`py-2 px-3 rounded-md font-label text-label-md transition-colors ${
+                  authMode === 'register'
+                    ? 'bg-light-surface-container-lowest text-light-primary shadow-sm'
+                    : 'text-light-on-surface-variant hover:text-light-primary'
+                }`}
+              >
+                New registration
+              </button>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <span className="font-label text-label-md text-light-secondary">
+                Step 1 · {authMode === 'register' ? 'Create private account & eligibility' : 'Eligibility & sign-in'}
+              </span>
+              <h1 className="font-headline text-headline-md text-light-primary">
+                {authMode === 'register' ? 'Register for SafeCircle privately' : 'Enter SafeCircle privately'}
+              </h1>
+              <p className="font-body text-body-md text-light-on-surface-variant">
+                {authMode === 'register'
+                  ? 'Enter a new email or phone number to create an anonymous 18+ account. A unique pseudonym is assigned automatically.'
+                  : 'Sign in with email or one-time verification. Your login identifier is never shared with Talkers or Listeners.'}
+              </p>
+            </div>
           </div>
 
           <form onSubmit={handleVerify} className="flex flex-col gap-4">
@@ -160,7 +240,7 @@ export const AuthOnboardingPage: React.FC = () => {
                 type="text"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="member@safecircle.org"
+                placeholder={authMode === 'register' ? 'you@example.com or +91...' : 'member@safecircle.org'}
                 className="w-full rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-lg px-4 py-2.5 focus:outline-none focus:border-light-primary focus:ring-2 focus:ring-light-primary/20"
               />
             </div>
@@ -215,7 +295,7 @@ export const AuthOnboardingPage: React.FC = () => {
               type="submit"
               className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors font-label text-label-lg"
             >
-              <span>Verify &amp; continue</span>
+              <span>{authMode === 'register' ? 'Register & continue' : 'Verify & continue'}</span>
             </button>
 
             <div className="flex items-center justify-between pt-2 text-body-md">

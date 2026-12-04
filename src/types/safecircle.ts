@@ -14,9 +14,11 @@ export type UserRole =
   | 'talker'
   | 'listener-applicant'
   | 'approved-listener'
+  | 'support-admin'
   | 'trust-safety-admin'
   | 'operations-admin'
   | 'listener-reviewer'
+  | 'platform-super-admin'
   | 'analyst';
 
 export type AccountStatus = 'Active' | 'Restricted' | 'Suspended';

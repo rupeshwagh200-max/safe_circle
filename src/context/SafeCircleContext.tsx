@@ -31,7 +31,7 @@ interface SafeCircleContextValue {
   setCurrentRole: (role: UserRole) => void;
   isAuthenticated: boolean;
   consentRecordedAt: string | null;
-  signInWithConsent: (identifier: string, role?: UserRole) => void;
+  signInWithConsent: (identifier: string, role?: UserRole, otpCode?: string) => void;
   signOut: () => void;
 
   // Current Talker & Listener identities
@@ -592,9 +592,11 @@ export function SafeCircleProvider({ children }: { children: React.ReactNode }) 
         talker: 'Talker',
         'listener-applicant': 'Listener Applicant',
         'approved-listener': 'Approved Listener',
+        'support-admin': 'Support Admin',
         'trust-safety-admin': 'Trust & Safety Admin',
         'operations-admin': 'Operations Admin',
         'listener-reviewer': 'Listener Reviewer',
+        'platform-super-admin': 'Platform Super Admin',
         analyst: 'Analyst',
       };
       const event: AuditEvent = {
@@ -653,8 +655,9 @@ export function SafeCircleProvider({ children }: { children: React.ReactNode }) 
   }, []);
 
   const signInWithConsent = useCallback(
-    (identifier: string, role: UserRole = 'talker') => {
+    (identifier: string, role: UserRole = 'talker', otpCode = '482910') => {
       const ts = formatDateTimeNow();
+      const normalizedId = identifier.trim().toLowerCase();
       setIsAuthenticated(true);
       setConsentRecordedAt(ts);
       setCurrentRole(role);
@@ -664,6 +667,11 @@ export function SafeCircleProvider({ children }: { children: React.ReactNode }) 
             ? {
                 ...acc,
                 contactIdentifier: identifier || acc.contactIdentifier,
+                role:
+                  acc.contactIdentifier.toLowerCase() === normalizedId &&
+                  acc.role === 'approved-listener'
+                    ? 'approved-listener'
+                    : role,
                 consentTimestamp: ts,
                 consentVersion: 'v1.0',
               }
@@ -680,21 +688,23 @@ export function SafeCircleProvider({ children }: { children: React.ReactNode }) 
 
       // Sync authentication with backend API and hydrate role-scoped data
       const isStaff =
+        role === 'support-admin' ||
         role === 'trust-safety-admin' ||
         role === 'operations-admin' ||
         role === 'listener-reviewer' ||
+        role === 'platform-super-admin' ||
         role === 'analyst';
       void (async () => {
         const authRes = isStaff
           ? await apiRequest<{ token: string; user: UserAccount }>('/api/v1/auth/staff/mfa', {
               method: 'POST',
-              body: JSON.stringify({ role, mfaCode: '739201', identifier: identifier || 'staff@safecircle.org' }),
+              body: JSON.stringify({ role, mfaCode: otpCode || '739201', identifier: identifier || 'staff@safecircle.org' }),
             })
           : await apiRequest<{ token: string; user: UserAccount }>('/api/v1/auth/otp/verify', {
               method: 'POST',
               body: JSON.stringify({
                 identifier: identifier || talkerAccount.contactIdentifier,
-                otp: '482910',
+                otp: otpCode || '482910',
                 ageConsentAccepted: true,
                 role: role === 'listener-applicant' ? 'listener-applicant' : 'talker',
               }),
@@ -702,8 +712,14 @@ export function SafeCircleProvider({ children }: { children: React.ReactNode }) 
 
         if (authRes?.token) {
           setStoredToken(authRes.token);
+          if (authRes.user && !isStaff) {
+            setCurrentRole(authRes.user.role);
+            setAccountsDirectory((prev) =>
+              prev.map((acc, idx) => (idx === 0 ? { ...acc, ...authRes.user } : acc))
+            );
+          }
           const mySessions = await apiRequest<ChatSession[]>('/api/v1/sessions');
-          if (mySessions && mySessions.length > 0) {
+          if (mySessions) {
             setSessions(mySessions);
           }
           if (role === 'trust-safety-admin') {
