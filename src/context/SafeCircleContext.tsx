@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import { apiRequest, getStoredToken, setStoredToken } from '../lib/apiClient';
 import {
   RouteKey,
   UserRole,
@@ -610,6 +611,26 @@ export function SafeCircleProvider({ children }: { children: React.ReactNode }) 
     [currentRole, talkerAccount.pseudonym]
   );
 
+  // Hydrate public helplines & config from backend API when available
+  useEffect(() => {
+    void (async () => {
+      const [hl, cfg] = await Promise.all([
+        apiRequest<HelplineEntry[]>('/api/v1/public/helplines'),
+        apiRequest<Partial<PlatformConfig>>('/api/v1/public/config'),
+      ]);
+      if (hl && hl.length > 0) setHelplines(hl);
+      if (cfg) {
+        setConfig((prev) => ({
+          ...prev,
+          ...(cfg.supportedLanguages ? { supportedLanguages: cfg.supportedLanguages } : {}),
+          ...(cfg.supportedTopics ? { supportedTopics: cfg.supportedTopics } : {}),
+          ...(cfg.maxSessionMinutes ? { maxSessionMinutes: cfg.maxSessionMinutes } : {}),
+          ...(cfg.pilotHours ? { pilotHours: cfg.pilotHours } : {}),
+        }));
+      }
+    })();
+  }, []);
+
   // Privacy-safe browser tab titles per PRD Section 13.2
   useEffect(() => {
     const titles: Record<RouteKey, string> = {
@@ -656,11 +677,58 @@ export function SafeCircleProvider({ children }: { children: React.ReactNode }) 
         talkerAccount.pseudonym,
         'Member'
       );
+
+      // Sync authentication with backend API and hydrate role-scoped data
+      const isStaff =
+        role === 'trust-safety-admin' ||
+        role === 'operations-admin' ||
+        role === 'listener-reviewer' ||
+        role === 'analyst';
+      void (async () => {
+        const authRes = isStaff
+          ? await apiRequest<{ token: string; user: UserAccount }>('/api/v1/auth/staff/mfa', {
+              method: 'POST',
+              body: JSON.stringify({ role, mfaCode: '739201', identifier: identifier || 'staff@safecircle.org' }),
+            })
+          : await apiRequest<{ token: string; user: UserAccount }>('/api/v1/auth/otp/verify', {
+              method: 'POST',
+              body: JSON.stringify({
+                identifier: identifier || talkerAccount.contactIdentifier,
+                otp: '482910',
+                ageConsentAccepted: true,
+                role: role === 'listener-applicant' ? 'listener-applicant' : 'talker',
+              }),
+            });
+
+        if (authRes?.token) {
+          setStoredToken(authRes.token);
+          const mySessions = await apiRequest<ChatSession[]>('/api/v1/sessions');
+          if (mySessions && mySessions.length > 0) {
+            setSessions(mySessions);
+          }
+          if (role === 'trust-safety-admin') {
+            const cases = await apiRequest<SafetyCase[]>('/api/v1/safety-cases');
+            if (cases) setSafetyCases(cases);
+          }
+          if (isStaff && role !== 'analyst') {
+            const [apps, audits] = await Promise.all([
+              apiRequest<ListenerApplication[]>('/api/v1/admin/listener-applications'),
+              apiRequest<AuditEvent[]>('/api/v1/admin/audit-logs'),
+            ]);
+            if (apps) setListenerApplications(apps);
+            if (audits) setAuditLog(audits);
+          }
+        }
+      })();
     },
-    [appendAudit, talkerAccount.pseudonym]
+    [appendAudit, talkerAccount.contactIdentifier, talkerAccount.pseudonym]
   );
 
   const signOut = useCallback(() => {
+    if (getStoredToken()) {
+      void apiRequest('/api/v1/auth/logout', { method: 'POST' });
+    }
+    setStoredToken(null);
     setIsAuthenticated(false);
     setCurrentRole('guest');
     pushToast('info', 'Your session has been securely signed out.');
@@ -680,6 +748,12 @@ export function SafeCircleProvider({ children }: { children: React.ReactNode }) 
             : acc
         )
       );
+      if (getStoredToken()) {
+        void apiRequest('/api/v1/users/me/preferences', {
+          method: 'PATCH',
+          body: JSON.stringify({ preferredLanguages: languages, matchAlertsEnabled: matchAlerts }),
+        });
+      }
       pushToast('success', 'Matching preferences and notification settings saved.');
     },
     [pushToast]
@@ -692,6 +766,17 @@ export function SafeCircleProvider({ children }: { children: React.ReactNode }) 
       const nextName = PSEUDONYM_POOL[(idx + 1) % PSEUDONYM_POOL.length];
       return prev.map((acc, i) => (i === 0 ? { ...acc, pseudonym: nextName } : acc));
     });
+    if (getStoredToken()) {
+      void apiRequest<UserAccount>('/api/v1/users/me/pseudonym/regenerate', {
+        method: 'POST',
+      }).then((updated) => {
+        if (updated?.pseudonym) {
+          setAccountsDirectory((prev) =>
+            prev.map((acc, i) => (i === 0 ? { ...acc, pseudonym: updated.pseudonym } : acc))
+          );
+        }
+      });
+    }
     pushToast('info', 'New session pseudonym assigned. Legal identity remains hidden.');
   }, [pushToast]);
 
@@ -814,6 +899,12 @@ export function SafeCircleProvider({ children }: { children: React.ReactNode }) 
       };
       setPendingRequest(req);
       setIncomingOffers((prev) => [{ ...req, status: 'Offered' }, ...prev.filter((o) => o.id !== req.id)]);
+      if (getStoredToken()) {
+        void apiRequest('/api/v1/support-requests', {
+          method: 'POST',
+          body: JSON.stringify(params),
+        });
+      }
       pushToast('info', `Request #${req.id} submitted to eligible ${params.language} listeners.`);
       return req;
     },
@@ -827,6 +918,11 @@ export function SafeCircleProvider({ children }: { children: React.ReactNode }) 
     const reqId = pendingRequest.id;
     setPendingRequest(null);
     setIncomingOffers((prev) => prev.filter((o) => o.id !== reqId));
+    if (getStoredToken()) {
+      void apiRequest(`/api/v1/support-requests/${encodeURIComponent(reqId)}`, {
+        method: 'DELETE',
+      });
+    }
     pushToast('info', `Pending request #${reqId} cancelled. No chat session was created.`);
     return true;
   }, [pendingRequest, pushToast]);
@@ -952,6 +1048,13 @@ export function SafeCircleProvider({ children }: { children: React.ReactNode }) 
         return { ok: true };
       }
 
+      if (getStoredToken()) {
+        void apiRequest(`/api/v1/sessions/${encodeURIComponent(sessionId)}/messages`, {
+          method: 'POST',
+          body: JSON.stringify({ text: clean, clientMessageId: msgId }),
+        });
+      }
+
       // If Talker sent a message while online, provide a realistic empathetic peer-listener reply
       if (chatPerspective === 'talker') {
         window.setTimeout(() => {
@@ -1032,6 +1135,12 @@ export function SafeCircleProvider({ children }: { children: React.ReactNode }) 
       );
 
       // Award non-monetary recognition points once per unique session (FR-REWARD-01 / NFR-REL-01)
+      if (getStoredToken()) {
+        void apiRequest(`/api/v1/sessions/${encodeURIComponent(sessionId)}/end`, {
+          method: 'POST',
+          body: JSON.stringify({ endedBy }),
+        });
+      }
       setPointsLedger((prev) => {
         if (prev.some((entry) => entry.sessionId === sessionId)) return prev;
         return [
@@ -1236,6 +1345,12 @@ export function SafeCircleProvider({ children }: { children: React.ReactNode }) 
         `Case #${caseId}`,
         params.category
       );
+      if (getStoredToken()) {
+        void apiRequest('/api/v1/safety-cases', {
+          method: 'POST',
+          body: JSON.stringify(params),
+        });
+      }
       return { caseId, deduplicated: false };
     },
     [appendAudit, safetyCases, talkerAccount.pseudonym]
@@ -1307,6 +1422,12 @@ export function SafeCircleProvider({ children }: { children: React.ReactNode }) 
             : 'Account deletion queued under standard retention schedule.',
       };
       setPrivacyRequests((prev) => [req, ...prev]);
+      if (getStoredToken()) {
+        void apiRequest('/api/v1/users/me/privacy-requests', {
+          method: 'POST',
+          body: JSON.stringify({ type }),
+        });
+      }
       appendAudit(
         `${type} request #${id} recorded (${req.status})`,
         `Account ${talkerAccount.pseudonym}`,

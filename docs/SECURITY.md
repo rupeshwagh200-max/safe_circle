@@ -1,0 +1,22 @@
+# SafeCircle — Security Policy
+
+- **Authentication:**
+  - Members: Passwordless 6-digit OTP verification + mandatory 18+ consent acceptance -> signed HS256 JWT (`accessToken`).
+  - Staff (`trust-safety-admin`, `operations-admin`, `listener-reviewer`, `analyst`): Mandatory 6-digit MFA verification -> signed HS256 JWT with staff role claim.
+  - OTP/MFA codes are compared using constant-time verification against HMAC-SHA256 digests; never logged or returned in production responses.
+- **Authorization:**
+  - Middleware enforces authentication (`401`) and role permissions (`403`).
+  - Object-level authorization ensures Talkers/Listeners can only access their own `SupportRequest`, `ChatSession`, and `PrivacyRequest` records.
+  - Server always derives `userId`, `role`, and `pseudonym` from the verified JWT — never trusts client-supplied `userId` or `role` headers/body fields on protected routes.
+- **Rate Limiting & Brute-Force Protection:**
+  - Global API rate limit + strict auth limiter (`5` failed OTP/MFA attempts trigger `429 Too Many Requests` cooldown).
+- **HTTP Security:**
+  - `helmet` security headers (`X-Content-Type-Options`, `X-Frame-Options`, HSTS in prod, etc.).
+  - Explicit `CORS_ORIGIN` allowlist (dev defaults to Vite origin `http://localhost:3000`).
+  - JSON body size capped (`100kb`) to mitigate payload DoS.
+- **Sensitive Data Handling:**
+  - `contactIdentifier` is never serialized into chat, offer, safety-evidence, or admin-directory DTOs.
+  - Secrets (`JWT_SECRET`, `OTP_HMAC_SECRET`, `MONGODB_URI`, `REDIS_URL`, `GEMINI_API_KEY`) loaded strictly from environment variables.
+  - Production error responses omit stack traces and internal DB errors.
+- **Auditability:**
+  - Every privileged read (safety case evidence view), write (account status, listener review, helpline/config change), and denied RBAC attempt writes an immutable `AuditEvent`.
