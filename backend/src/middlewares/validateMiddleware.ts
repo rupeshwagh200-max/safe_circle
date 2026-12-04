@@ -1,8 +1,8 @@
 import type { Request, Response, NextFunction, RequestHandler } from 'express';
-import type { ZodSchema } from 'zod';
+import type { ZodType } from 'zod';
 import { AppError } from '../utils/AppError.js';
 
-export function validateBody<T>(schema: ZodSchema<T>): RequestHandler {
+export function validateBody<T>(schema: ZodType<T>): RequestHandler {
   return (req: Request, _res: Response, next: NextFunction) => {
     const parsed = schema.safeParse(req.body);
     if (!parsed.success) {
@@ -17,7 +17,7 @@ export function validateBody<T>(schema: ZodSchema<T>): RequestHandler {
   };
 }
 
-export function validateQuery<T>(schema: ZodSchema<T>): RequestHandler {
+export function validateQuery<T>(schema: ZodType<T>): RequestHandler {
   return (req: Request, res: Response, next: NextFunction) => {
     const parsed = schema.safeParse(req.query);
     if (!parsed.success) {

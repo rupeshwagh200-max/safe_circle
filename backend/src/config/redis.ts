@@ -39,8 +39,16 @@ class RedisPubSub implements PubSubBus {
   private handlers = new Map<string, Set<(payload: string) => void>>();
 
   constructor(url: string) {
-    this.pub = new Redis(url, { lazyConnect: true });
-    this.sub = new Redis(url, { lazyConnect: true });
+    const opts = {
+      lazyConnect: true,
+      connectTimeout: 5000,
+      maxRetriesPerRequest: 2,
+      retryStrategy: (times: number) => (times > 3 ? null : Math.min(times * 500, 2000)),
+    };
+    this.pub = new Redis(url, opts);
+    this.sub = new Redis(url, opts);
+    this.pub.on('error', (err) => logger.warn('Redis pub error', { error: err.message }));
+    this.sub.on('error', (err) => logger.warn('Redis sub error', { error: err.message }));
     this.sub.on('message', (channel, message) => {
       const set = this.handlers.get(channel);
       if (set) {

@@ -9,8 +9,7 @@ import { startBackgroundWorker, stopBackgroundWorker } from './jobs/backgroundWo
 import { initRepository } from './repositories/index.js';
 
 async function bootstrap() {
-  await connectDatabase();
-  await initPubSub();
+  await Promise.all([connectDatabase(), initPubSub()]);
   await initRepository();
   startBackgroundWorker();
 
@@ -18,8 +17,8 @@ async function bootstrap() {
   const server = http.createServer(app);
   attachWebSocketHub(server);
 
-  server.listen(env.port, () => {
-    logger.info(`SafeCircle backend listening on port ${env.port}`, { env: env.nodeEnv });
+  server.listen(env.port, '0.0.0.0', () => {
+    logger.info(`SafeCircle backend listening on 0.0.0.0:${env.port}`, { env: env.nodeEnv });
   });
 
   const shutdown = async () => {

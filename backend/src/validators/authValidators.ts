@@ -9,10 +9,8 @@ export const verifyOtpSchema = z.object({
   identifier: z.string().trim().min(3).max(254),
   otp: z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit verification code.'),
   ageConsentAccepted: z.literal(true, {
-    errorMap: () => ({
-      message:
-        'You must confirm you are 18+ and accept the Terms, Privacy Notice, and peer-support boundaries.',
-    }),
+    message:
+      'You must confirm you are 18+ and accept the Terms, Privacy Notice, and peer-support boundaries.',
   }),
   role: z.enum(['talker', 'listener-applicant']).optional().default('talker'),
 });

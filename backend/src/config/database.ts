@@ -9,7 +9,10 @@ export async function connectDatabase(): Promise<boolean> {
     logger.info('No MONGODB_URI configured; running with in-memory repository store.');
     return false;
   }
-  await mongoose.connect(env.mongodbUri);
+  await mongoose.connect(env.mongodbUri, {
+    serverSelectionTimeoutMS: 5000,
+    connectTimeoutMS: 5000,
+  });
   connected = true;
   logger.info('Connected to MongoDB.');
   return true;
