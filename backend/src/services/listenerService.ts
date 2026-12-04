@@ -3,6 +3,7 @@ import type { ListenerApplication, PointsLedgerEntry } from '../models/types.js'
 import { getRepository } from '../repositories/index.js';
 import { Errors } from '../utils/AppError.js';
 import { formatDateTimeNow, generateShortId } from '../utils/time.js';
+import { trackEvent } from './analyticsService.js';
 import { recordAudit } from './auditService.js';
 
 export async function getMyApplication(pseudonym: string): Promise<ListenerApplication | null> {
@@ -52,6 +53,10 @@ export async function submitApplicationAndQuiz(params: {
   await repo.upsertApplication(app);
 
   if (passed) {
+    await trackEvent('listener_application_submitted', {
+      application_id: appId,
+      training_version: TRAINING_VERSION,
+    });
     await recordAudit({
       actor: user.pseudonym,
       role: user.role,

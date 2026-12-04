@@ -23,8 +23,14 @@ export const recoveryController = asyncHandler(async (req: Request, res: Respons
   res.status(200).json({ success: true, data: result });
 });
 
+export const confirmRecoveryController = asyncHandler(async (req: Request, res: Response) => {
+  const result = await authService.confirmRecovery(req.body.token);
+  res.status(200).json({ success: true, data: result });
+});
+
 export const logoutController = asyncHandler(async (req: Request, res: Response) => {
   if (req.auth) {
+    await authService.revokeSessionToken(req.auth.jti, req.auth.exp);
     await recordAudit({
       actor: req.auth.pseudonym || req.auth.sub,
       role: req.auth.role,

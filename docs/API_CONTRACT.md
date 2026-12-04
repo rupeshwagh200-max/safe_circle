@@ -13,14 +13,16 @@ Protected endpoints require `Authorization: Bearer <token>`.
 - `POST /api/v1/auth/otp/verify` — Auth: Public (rate-limited, lockout after 5 failures). Body: `{ identifier, otp, ageConsentAccepted: true, role?: 'talker' | 'listener-applicant' }`. Returns `{ token, user, consentRecordedAt }`.
 - `POST /api/v1/auth/staff/mfa` — Auth: Public (rate-limited). Body: `{ role: 'trust-safety-admin' | 'operations-admin' | 'listener-reviewer' | 'analyst', mfaCode, identifier? }`. Returns `{ token, user }`.
 - `POST /api/v1/auth/recovery` — Auth: Public. Body: `{ identifier }`. Always returns generic 200 message (never confirms account existence).
-- `POST /api/v1/auth/logout` — Auth: Authenticated. Records sign-out audit event.
+- `POST /api/v1/auth/recovery/confirm` — Auth: Public (rate-limited). Body: `{ token }`. Validates single-use recovery token and returns `{ token, user }`.
+- `POST /api/v1/auth/logout` — Auth: Authenticated. Revokes JWT `jti` and records sign-out audit event.
 
 ## Users & Privacy
 - `GET /api/v1/users/me` — Auth: Authenticated. Returns sanitized own profile (`UserAccount`).
+- `GET /api/v1/users/me/export` — Auth: Authenticated. Generates own data export package (`account`, `supportRequests`, `sessions`, `privacyRequests`).
 - `PATCH /api/v1/users/me/preferences` — Auth: Authenticated. Body: `{ preferredLanguages: string[], matchAlertsEnabled: boolean }`.
 - `POST /api/v1/users/me/pseudonym/regenerate` — Auth: Authenticated. Assigns a new unique pseudonym; returns updated `UserAccount`.
-- `GET /api/v1/privacy-requests` — Auth: Authenticated (own) or `operations-admin`/`trust-safety-admin` (all).
-- `POST /api/v1/privacy-requests` — Auth: Authenticated. Body: `{ type: 'Export' | 'Deletion' }`. Automatically applies `Lawful Retention Hold` if unresolved `SafetyCase` references user's pseudonym.
+- `GET /api/v1/users/me/privacy-requests` — Auth: Authenticated (own).
+- `POST /api/v1/users/me/privacy-requests` — Auth: Authenticated. Body: `{ type: 'Export' | 'Deletion' }`. Automatically applies `Lawful Retention Hold` if unresolved `SafetyCase` references user's pseudonym.
 
 ## Support Requests & Matching
 - `GET /api/v1/support-requests/active` — Auth: Authenticated (`talker`+). Returns caller's active `Pending` request.
@@ -55,7 +57,10 @@ Protected endpoints require `Authorization: Bearer <token>`.
 - `GET /api/v1/admin/listener-applications` — Auth: `operations-admin`, `listener-reviewer`, `trust-safety-admin`. (`analyst` forbidden or read-only aggregate per role rules).
 - `POST /api/v1/admin/listener-applications/:id/review` — Auth: `operations-admin`, `listener-reviewer`. Body: `{ decision: 'Approved' | 'Rejected', reason? }`.
 - `GET /api/v1/admin/accounts` — Auth: `operations-admin`, `trust-safety-admin`. Returns pseudonymized directory (masks/omits `contactIdentifier`).
-- `PATCH /api/v1/admin/accounts/:id/status` — Auth: `operations-admin`, `trust-safety-admin`. Body: `{ status: 'Active' | 'Restricted' | 'Suspended', reason }`.
+- `PATCH /api/v1/admin/accounts/:id/status` — Auth: `operations-admin`, `trust-safety-admin`, `support-admin`, `platform-super-admin`. Body: `{ status: 'Active' | 'Restricted' | 'Suspended', reason }`.
+- `PATCH /api/v1/admin/accounts/:id/role` — Auth: `platform-super-admin`. Body: `{ role: 'talker' | 'listener-applicant' | 'approved-listener', reason }`.
+- `GET /api/v1/admin/privacy-requests` — Auth: `operations-admin`, `trust-safety-admin`, `support-admin`, `platform-super-admin`.
+- `PATCH /api/v1/admin/privacy-requests/:id` — Auth: `operations-admin`, `trust-safety-admin`, `platform-super-admin`. Enforces `Lawful Retention Hold`.
 - `GET /api/v1/admin/audit-logs` — Auth: `operations-admin`, `trust-safety-admin`. Read-only paginated/filtered list.
 - `GET /api/v1/admin/helplines` — Auth: `operations-admin`, `trust-safety-admin`.
 - `POST /api/v1/admin/helplines` — Auth: `operations-admin`, `trust-safety-admin`. Body: `{ id?, jurisdiction, name, source, number, hours, isEmergency?, status? }`.

@@ -5,12 +5,14 @@ import { env } from './config/env.js';
 import { logger } from './config/logger.js';
 import { initPubSub } from './config/redis.js';
 import { attachWebSocketHub } from './integrations/websocketHub.js';
+import { startBackgroundWorker, stopBackgroundWorker } from './jobs/backgroundWorker.js';
 import { initRepository } from './repositories/index.js';
 
 async function bootstrap() {
   await connectDatabase();
   await initPubSub();
   await initRepository();
+  startBackgroundWorker();
 
   const app = createApp();
   const server = http.createServer(app);
@@ -22,6 +24,7 @@ async function bootstrap() {
 
   const shutdown = async () => {
     logger.info('Shutting down SafeCircle backend...');
+    stopBackgroundWorker();
     server.close();
     await disconnectDatabase();
     process.exit(0);

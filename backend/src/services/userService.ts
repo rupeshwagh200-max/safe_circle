@@ -2,6 +2,7 @@ import type { PrivacyRequest, UserAccount } from '../models/types.js';
 import { getRepository } from '../repositories/index.js';
 import { Errors } from '../utils/AppError.js';
 import { formatDateTimeNow, generateShortId } from '../utils/time.js';
+import { trackEvent } from './analyticsService.js';
 import { recordAudit } from './auditService.js';
 import { generateUniquePseudonym } from './authService.js';
 
@@ -88,6 +89,9 @@ export async function createPrivacyRequest(
   };
 
   await repo.createPrivacyRequest(req);
+  if (type === 'Deletion') {
+    await trackEvent('account_deletion_requested', { request_channel: 'web' });
+  }
   await recordAudit({
     actor: user.pseudonym,
     role: user.role,
@@ -97,4 +101,31 @@ export async function createPrivacyRequest(
   });
 
   return req;
+}
+
+export async function exportUserData(userId: string) {
+  const repo = getRepository();
+  const user = await repo.findUserById(userId);
+  if (!user) throw Errors.notFound('User account not found.');
+
+  const [supportRequests, sessions, privacyRequests] = await Promise.all([
+    repo.listSupportRequests({ talkerPseudonym: user.pseudonym }),
+    repo.listSessionsForParticipant(user.pseudonym),
+    repo.listPrivacyRequests(user.pseudonym),
+  ]);
+
+  await recordAudit({
+    actor: user.pseudonym,
+    role: user.role,
+    action: 'Generated user data export package',
+    target: `Account ${user.id}`,
+  });
+
+  return {
+    generatedAt: new Date().toISOString(),
+    account: user,
+    supportRequests,
+    sessions,
+    privacyRequests,
+  };
 }

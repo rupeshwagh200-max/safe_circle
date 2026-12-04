@@ -3,9 +3,11 @@ export type UserRole =
   | 'talker'
   | 'listener-applicant'
   | 'approved-listener'
+  | 'support-admin'
   | 'trust-safety-admin'
   | 'operations-admin'
   | 'listener-reviewer'
+  | 'platform-super-admin'
   | 'analyst';
 
 export type AccountStatus = 'Active' | 'Restricted' | 'Suspended';
@@ -51,6 +53,7 @@ export interface SupportRequest {
   chatMode: 'Private text-only';
   status: 'Pending' | 'Offered' | 'Matched' | 'Cancelled' | 'Expired';
   createdAt: string;
+  createdAtMs?: number;
   waitingDisplay: string;
   moodCheck?: MoodCheckRecord;
 }
@@ -168,7 +171,15 @@ export interface PlatformConfig {
 
 export interface AuthTokenPayload {
   sub: string;
+  jti?: string;
+  exp?: number;
   pseudonym: string;
   role: UserRole;
   staffMfa?: boolean;
+}
+
+export interface AnalyticsEvent {
+  name: string;
+  timestamp: string;
+  properties: Record<string, string | number | boolean>;
 }

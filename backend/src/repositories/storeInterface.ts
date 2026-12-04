@@ -1,4 +1,5 @@
 import type {
+  AnalyticsEvent,
   AuditEvent,
   ChatMessage,
   ChatSession,
@@ -20,6 +21,11 @@ export interface OtpChallengeRecord {
   lockedUntil: number | null;
 }
 
+export interface RecoveryChallengeRecord {
+  identifier: string;
+  expiresAt: number;
+}
+
 export interface SafeCircleRepository {
   init(): Promise<void>;
   resetForTest?(): Promise<void>;
@@ -32,15 +38,21 @@ export interface SafeCircleRepository {
   createUser(user: UserAccount): Promise<UserAccount>;
   updateUser(id: string, updates: Partial<UserAccount>): Promise<UserAccount | null>;
 
-  // OTP challenges & lockouts
+  // OTP challenges, recovery & token revocation
   getOtpChallenge(key: string): Promise<OtpChallengeRecord | null>;
   saveOtpChallenge(key: string, record: OtpChallengeRecord): Promise<void>;
+  saveRecoveryChallenge(tokenHash: string, record: RecoveryChallengeRecord): Promise<void>;
+  consumeRecoveryChallenge(tokenHash: string): Promise<RecoveryChallengeRecord | null>;
+  revokeToken(jti: string, expiresAtMs: number): Promise<void>;
+  isTokenRevoked(jti: string): Promise<boolean>;
+  purgeExpiredAuthArtifacts(nowMs: number): Promise<void>;
 
   // Support Requests
   listSupportRequests(filter?: { status?: SupportRequest['status']; talkerPseudonym?: string }): Promise<SupportRequest[]>;
   findSupportRequestById(id: string): Promise<SupportRequest | null>;
   createSupportRequest(req: SupportRequest): Promise<SupportRequest>;
   updateSupportRequest(id: string, updates: Partial<SupportRequest>): Promise<SupportRequest | null>;
+  claimSupportRequestForMatch(requestId: string): Promise<SupportRequest | null>;
 
   // Chat Sessions
   listSessionsForParticipant(pseudonym: string): Promise<ChatSession[]>;
@@ -69,7 +81,13 @@ export interface SafeCircleRepository {
 
   // Privacy Requests
   listPrivacyRequests(pseudonym?: string): Promise<PrivacyRequest[]>;
+  findPrivacyRequestById(id: string): Promise<PrivacyRequest | null>;
   createPrivacyRequest(req: PrivacyRequest): Promise<PrivacyRequest>;
+  updatePrivacyRequest(id: string, updates: Partial<PrivacyRequest>): Promise<PrivacyRequest | null>;
+
+  // Analytics (De-identified Section 17 counters)
+  recordAnalyticsEvent(event: AnalyticsEvent): Promise<void>;
+  getAnalyticsSummary(): Promise<Record<string, number>>;
 
   // Audit Events (Append-Only)
   listAuditEvents(limit?: number): Promise<AuditEvent[]>;

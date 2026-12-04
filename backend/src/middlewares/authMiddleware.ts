@@ -21,6 +21,8 @@ export function verifyJwtToken(token: string): AuthTokenPayload {
   }
   return {
     sub: decoded.sub,
+    jti: typeof decoded.jti === 'string' ? decoded.jti : undefined,
+    exp: typeof decoded.exp === 'number' ? decoded.exp : undefined,
     pseudonym: typeof decoded.pseudonym === 'string' ? decoded.pseudonym : '',
     role: decoded.role as UserRole,
     staffMfa: Boolean(decoded.staffMfa),
@@ -36,6 +38,10 @@ export async function authenticate(req: Request, _res: Response, next: NextFunct
     const token = header.slice(7).trim();
     const payload = verifyJwtToken(token);
 
+    if (payload.jti && (await getRepository().isTokenRevoked(payload.jti))) {
+      return next(Errors.unauthorized('Session has been signed out. Please sign in again.'));
+    }
+
     // Sync live role/pseudonym for persisted user accounts when available
     if (!payload.staffMfa) {
       const user = await getRepository().findUserById(payload.sub);
@@ -44,6 +50,8 @@ export async function authenticate(req: Request, _res: Response, next: NextFunct
       }
       req.auth = {
         sub: user.id,
+        jti: payload.jti,
+        exp: payload.exp,
         pseudonym: user.pseudonym,
         role: user.role,
         staffMfa: false,

@@ -33,6 +33,16 @@ export const updateAccountStatusSchema = z.object({
   reason: z.string().trim().max(1000).optional().default('Updated via Admin Account Management'),
 });
 
+export const updateAccountRoleSchema = z.object({
+  role: z.enum(['talker', 'listener-applicant', 'approved-listener']),
+  reason: z.string().trim().min(3, 'Reason is required for role grants.').max(1000),
+});
+
+export const processPrivacyRequestSchema = z.object({
+  status: z.enum(['Queued', 'Lawful Retention Hold', 'Completed']),
+  note: z.string().trim().max(1000).optional(),
+});
+
 export const upsertHelplineSchema = z.object({
   id: z.string().trim().min(1).max(60).optional(),
   jurisdiction: z.string().trim().min(2).max(100).optional().default('India (Pilot)'),

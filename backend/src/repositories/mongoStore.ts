@@ -11,6 +11,7 @@ import {
   UserModel,
 } from '../models/mongooseSchemas.js';
 import type {
+  AnalyticsEvent,
   AuditEvent,
   ChatMessage,
   ChatSession,
@@ -23,7 +24,11 @@ import type {
   SupportRequest,
   UserAccount,
 } from '../models/types.js';
-import type { OtpChallengeRecord, SafeCircleRepository } from './storeInterface.js';
+import type {
+  OtpChallengeRecord,
+  RecoveryChallengeRecord,
+  SafeCircleRepository,
+} from './storeInterface.js';
 import {
   SEED_ACCOUNTS,
   SEED_APPLICATIONS,
@@ -44,6 +49,9 @@ function stripMongo<T>(doc: unknown): T {
 
 export class MongoStore implements SafeCircleRepository {
   private otpChallenges = new Map<string, OtpChallengeRecord>();
+  private recoveryChallenges = new Map<string, RecoveryChallengeRecord>();
+  private revokedTokens = new Map<string, number>();
+  private analyticsCounts = new Map<string, number>();
 
   async init(): Promise<void> {
     if ((await UserModel.countDocuments()) === 0) {
@@ -115,6 +123,34 @@ export class MongoStore implements SafeCircleRepository {
     this.otpChallenges.set(key, record);
   }
 
+  async saveRecoveryChallenge(tokenHash: string, record: RecoveryChallengeRecord): Promise<void> {
+    this.recoveryChallenges.set(tokenHash, record);
+  }
+
+  async consumeRecoveryChallenge(tokenHash: string): Promise<RecoveryChallengeRecord | null> {
+    const rec = this.recoveryChallenges.get(tokenHash);
+    if (!rec) return null;
+    this.recoveryChallenges.delete(tokenHash);
+    return rec;
+  }
+
+  async revokeToken(jti: string, expiresAtMs: number): Promise<void> {
+    this.revokedTokens.set(jti, expiresAtMs);
+  }
+
+  async isTokenRevoked(jti: string): Promise<boolean> {
+    return this.revokedTokens.has(jti);
+  }
+
+  async purgeExpiredAuthArtifacts(nowMs: number): Promise<void> {
+    for (const [jti, exp] of this.revokedTokens.entries()) {
+      if (exp < nowMs) this.revokedTokens.delete(jti);
+    }
+    for (const [hash, rec] of this.recoveryChallenges.entries()) {
+      if (rec.expiresAt < nowMs) this.recoveryChallenges.delete(hash);
+    }
+  }
+
   async listSupportRequests(filter?: {
     status?: SupportRequest['status'];
     talkerPseudonym?: string;
@@ -141,6 +177,15 @@ export class MongoStore implements SafeCircleRepository {
     updates: Partial<SupportRequest>
   ): Promise<SupportRequest | null> {
     const doc = await SupportRequestModel.findOneAndUpdate({ id }, { $set: updates }, { new: true }).lean();
+    return doc ? (doc as unknown as SupportRequest) : null;
+  }
+
+  async claimSupportRequestForMatch(requestId: string): Promise<SupportRequest | null> {
+    const doc = await SupportRequestModel.findOneAndUpdate(
+      { id: requestId, status: { $in: ['Offered', 'Pending'] } },
+      { $set: { status: 'Matched' } },
+      { new: true }
+    ).lean();
     return doc ? (doc as unknown as SupportRequest) : null;
   }
 
@@ -261,9 +306,30 @@ export class MongoStore implements SafeCircleRepository {
     return docs.map((d) => stripMongo<PrivacyRequest>(d));
   }
 
+  async findPrivacyRequestById(id: string): Promise<PrivacyRequest | null> {
+    const doc = await PrivacyRequestModel.findOne({ id }).lean();
+    return doc ? stripMongo<PrivacyRequest>(doc) : null;
+  }
+
   async createPrivacyRequest(req: PrivacyRequest): Promise<PrivacyRequest> {
     await PrivacyRequestModel.create(req);
     return req;
+  }
+
+  async updatePrivacyRequest(
+    id: string,
+    updates: Partial<PrivacyRequest>
+  ): Promise<PrivacyRequest | null> {
+    const doc = await PrivacyRequestModel.findOneAndUpdate({ id }, { $set: updates }, { new: true }).lean();
+    return doc ? stripMongo<PrivacyRequest>(doc) : null;
+  }
+
+  async recordAnalyticsEvent(event: AnalyticsEvent): Promise<void> {
+    this.analyticsCounts.set(event.name, (this.analyticsCounts.get(event.name) || 0) + 1);
+  }
+
+  async getAnalyticsSummary(): Promise<Record<string, number>> {
+    return Object.fromEntries(this.analyticsCounts.entries());
   }
 
   async listAuditEvents(limit = 100): Promise<AuditEvent[]> {

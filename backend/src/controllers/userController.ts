@@ -30,3 +30,8 @@ export const createPrivacyRequestController = asyncHandler(async (req: Request, 
   const created = await userService.createPrivacyRequest(req.auth!.sub, req.body.type);
   res.status(201).json({ success: true, data: created });
 });
+
+export const exportMyDataController = asyncHandler(async (req: Request, res: Response) => {
+  const payload = await userService.exportUserData(req.auth!.sub);
+  res.status(200).json({ success: true, data: payload });
+});

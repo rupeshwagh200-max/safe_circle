@@ -41,9 +41,11 @@ export const PSEUDONYM_NOUNS = [
 ];
 
 export const STAFF_ROLES = [
+  'support-admin',
   'trust-safety-admin',
   'operations-admin',
   'listener-reviewer',
+  'platform-super-admin',
   'analyst',
 ] as const;
 
@@ -60,3 +62,5 @@ export const SESSION_COMPLETION_POINTS = 20;
 export const MAX_AUTH_FAILURES = 5;
 export const AUTH_LOCKOUT_MS = 15 * 60 * 1000;
 export const OTP_TTL_MS = 5 * 60 * 1000;
+export const RECOVERY_TTL_MS = 15 * 60 * 1000;
+export const REQUEST_EXPIRY_MS = 30 * 60 * 1000;

@@ -2,6 +2,7 @@ import type { SafetyCase, UserRole } from '../models/types.js';
 import { getRepository } from '../repositories/index.js';
 import { Errors } from '../utils/AppError.js';
 import { formatTimeNow, generateShortId } from '../utils/time.js';
+import { trackEvent } from './analyticsService.js';
 import { recordAudit } from './auditService.js';
 
 export async function submitSafetyReport(params: {
@@ -55,6 +56,10 @@ export async function submitSafetyReport(params: {
   };
 
   await repo.createSafetyCase(newCase);
+  await trackEvent('safety_report_created', {
+    category: params.category,
+    severity_initial: severity,
+  });
   await recordAudit({
     actor: params.reporterPseudonym,
     role: params.reporterRole,
@@ -147,6 +152,9 @@ export async function updateSafetyCase(params: {
   }
 
   const updated = await repo.updateSafetyCase(params.caseId, updates);
+  if (params.action === 'resolve') {
+    await trackEvent('safety_case_resolved', { resolution_category: activeCase.category });
+  }
   await recordAudit({
     actor: params.actor,
     role: params.role,

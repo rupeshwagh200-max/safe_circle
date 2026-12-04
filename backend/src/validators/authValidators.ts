@@ -26,3 +26,7 @@ export const staffMfaSchema = z.object({
 export const recoverySchema = z.object({
   identifier: z.string().trim().min(3, 'Enter your verified email or mobile number.').max(254),
 });
+
+export const confirmRecoverySchema = z.object({
+  token: z.string().trim().min(16, 'Invalid recovery token.').max(256),
+});

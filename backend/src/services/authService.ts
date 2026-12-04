@@ -9,11 +9,13 @@ import {
   PSEUDONYM_ADJECTIVES,
   PSEUDONYM_NOUNS,
   PSEUDONYM_POOL,
+  RECOVERY_TTL_MS,
 } from '../constants/domain.js';
 import type { AuthTokenPayload, UserAccount, UserRole } from '../models/types.js';
 import { getRepository } from '../repositories/index.js';
 import { Errors } from '../utils/AppError.js';
 import { formatDateTimeNow, generateShortId } from '../utils/time.js';
+import { trackEvent } from './analyticsService.js';
 import { recordAudit } from './auditService.js';
 
 function hashSecretCode(identifier: string, code: string): string {
@@ -30,8 +32,8 @@ function constantTimeEquals(aHex: string, bHex: string): boolean {
   return crypto.timingSafeEqual(a, b);
 }
 
-function issueToken(payload: AuthTokenPayload): string {
-  return jwt.sign(payload, env.jwtSecret, {
+function issueToken(payload: Omit<AuthTokenPayload, 'jti'>): string {
+  return jwt.sign({ ...payload, jti: crypto.randomUUID() }, env.jwtSecret, {
     expiresIn: env.jwtExpiresIn as jwt.SignOptions['expiresIn'],
   });
 }
@@ -149,8 +151,10 @@ export async function verifyOtp(params: {
   });
 
   const ts = formatDateTimeNow();
+  let isNewAccount = false;
   let user = await repo.findUserByContact(key);
   if (!user) {
+    isNewAccount = true;
     const newUser: UserAccount = {
       id: generateShortId('USR'),
       pseudonym: await generateUniquePseudonym(),
@@ -176,6 +180,14 @@ export async function verifyOtp(params: {
     if (updated) user = updated;
   }
 
+  if (isNewAccount) {
+    await trackEvent('account_registered', {
+      role_intent: params.role,
+      consent_version: CONSENT_VERSION,
+    });
+  }
+  await trackEvent('age_consent_confirmed', { consent_version: CONSENT_VERSION });
+
   await recordAudit({
     actor: user.pseudonym,
     role: user.role,
@@ -195,7 +207,13 @@ export async function verifyOtp(params: {
 }
 
 export async function staffMfaSignIn(params: {
-  role: 'trust-safety-admin' | 'operations-admin' | 'listener-reviewer' | 'analyst';
+  role:
+    | 'support-admin'
+    | 'trust-safety-admin'
+    | 'operations-admin'
+    | 'listener-reviewer'
+    | 'platform-super-admin'
+    | 'analyst';
   mfaCode: string;
   identifier?: string;
 }): Promise<{
@@ -214,9 +232,11 @@ export async function staffMfaSignIn(params: {
   }
 
   const staffLabels: Record<typeof params.role, string> = {
+    'support-admin': 'SupportAdmin-01',
     'trust-safety-admin': 'SafetyLead-01',
     'operations-admin': 'OpsAdmin-02',
     'listener-reviewer': 'Reviewer-01',
+    'platform-super-admin': 'SuperAdmin-01',
     analyst: 'Analyst-01',
   };
 
@@ -253,10 +273,70 @@ export async function staffMfaSignIn(params: {
   return { token, user };
 }
 
-export async function requestRecovery(_identifier: string): Promise<{ message: string }> {
+export async function requestRecovery(identifier: string): Promise<{
+  message: string;
+  previewRecoveryToken?: string;
+}> {
   // Never confirm whether a specific email or phone is registered (FR-AUTH-05)
+  const repo = getRepository();
+  const key = identifier.trim().toLowerCase();
+  const existing = await repo.findUserByContact(key);
+  let previewRecoveryToken: string | undefined;
+
+  if (existing && existing.status !== 'Suspended') {
+    const rawToken = crypto.randomBytes(24).toString('hex');
+    const tokenHash = hashSecretCode('recovery', rawToken);
+    await repo.saveRecoveryChallenge(tokenHash, {
+      identifier: key,
+      expiresAt: Date.now() + RECOVERY_TTL_MS,
+    });
+    if (!env.isProd) {
+      previewRecoveryToken = rawToken;
+    }
+  }
+
   return {
     message:
       'If an eligible account matches that identifier, recovery instructions have been dispatched.',
+    ...(previewRecoveryToken ? { previewRecoveryToken } : {}),
   };
+}
+
+export async function confirmRecovery(rawToken: string): Promise<{
+  token: string;
+  user: UserAccount;
+}> {
+  const repo = getRepository();
+  const tokenHash = hashSecretCode('recovery', rawToken.trim());
+  const challenge = await repo.consumeRecoveryChallenge(tokenHash);
+  if (!challenge || challenge.expiresAt < Date.now()) {
+    throw Errors.unauthorized('Invalid or expired recovery token.');
+  }
+
+  const user = await repo.findUserByContact(challenge.identifier);
+  if (!user) {
+    throw Errors.unauthorized('Invalid or expired recovery token.');
+  }
+
+  await recordAudit({
+    actor: user.pseudonym,
+    role: user.role,
+    action: 'Account recovered via verified recovery token',
+    target: `Account ${user.id}`,
+  });
+
+  const token = issueToken({
+    sub: user.id,
+    pseudonym: user.pseudonym,
+    role: user.role,
+    staffMfa: false,
+  });
+
+  return { token, user };
+}
+
+export async function revokeSessionToken(jti?: string, expSec?: number): Promise<void> {
+  if (!jti) return;
+  const expiresAtMs = expSec ? expSec * 1000 : Date.now() + 12 * 60 * 60 * 1000;
+  await getRepository().revokeToken(jti, expiresAtMs);
 }

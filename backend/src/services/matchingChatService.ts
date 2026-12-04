@@ -5,6 +5,7 @@ import { Errors } from '../utils/AppError.js';
 import { sanitizeOfferForListener } from '../utils/sanitize.js';
 import { formatDateLabel, formatDateTimeNow, formatTimeNow, generateShortId } from '../utils/time.js';
 import { SESSION_COMPLETION_POINTS } from '../constants/domain.js';
+import { trackEvent } from './analyticsService.js';
 
 export async function getActiveSupportRequest(talkerPseudonym: string): Promise<SupportRequest | null> {
   const all = await getRepository().listSupportRequests({ talkerPseudonym });
@@ -39,6 +40,7 @@ export async function createSupportRequest(params: {
     chatMode: 'Private text-only',
     status: 'Offered',
     createdAt: formatTimeNow(),
+    createdAtMs: Date.now(),
     waitingDisplay: 'Waiting just now',
     ...(params.moodCheck
       ? {
@@ -51,7 +53,19 @@ export async function createSupportRequest(params: {
       : {}),
   };
 
-  return repo.createSupportRequest(req);
+  const created = await repo.createSupportRequest(req);
+  if (params.moodCheck && params.moodCheck.moods.length > 0) {
+    await trackEvent('mood_check_completed', {
+      response_category: params.moodCheck.moods[0],
+      locale: params.language,
+    });
+  }
+  await trackEvent('support_request_created', {
+    topic_id: params.topic,
+    language: params.language,
+    request_id: created.id,
+  });
+  return created;
 }
 
 export async function cancelSupportRequest(
@@ -78,15 +92,26 @@ export async function listListenerOffers(userId: string) {
   const repo = getRepository();
   const user = await repo.findUserById(userId);
   if (!user) throw Errors.notFound('User account not found.');
-  if (!user.listenerOnline) {
+  if (user.status !== 'Active' || !user.listenerOnline) {
     return [];
   }
+  const app = await repo.findApplicationByPseudonym(user.pseudonym);
+  const preferredTopics = new Set(app?.topics || []);
+
   const offered = await repo.listSupportRequests({ status: 'Offered' });
-  const compatible = offered.filter(
-    (o) =>
-      o.talkerPseudonym !== user.pseudonym &&
-      (user.preferredLanguages.length === 0 || user.preferredLanguages.includes(o.language))
-  );
+  const compatible = offered
+    .filter(
+      (o) =>
+        o.talkerPseudonym !== user.pseudonym &&
+        (user.preferredLanguages.length === 0 || user.preferredLanguages.includes(o.language))
+    )
+    .sort((a, b) => {
+      // Rank by topic match first, then oldest waiting request (FR-MATCH-01)
+      const aTopicScore = preferredTopics.has(a.topic) ? 1 : 0;
+      const bTopicScore = preferredTopics.has(b.topic) ? 1 : 0;
+      if (aTopicScore !== bTopicScore) return bTopicScore - aTopicScore;
+      return (a.createdAtMs || 0) - (b.createdAtMs || 0);
+    });
   return compatible.map(sanitizeOfferForListener);
 }
 
@@ -114,23 +139,30 @@ export async function acceptOffer(
   }
 
   const offer = await repo.findSupportRequestById(requestId);
-  if (!offer || offer.status !== 'Offered') {
-    throw Errors.notFound('This request is no longer available in the queue.');
+  if (!offer) {
+    throw Errors.notFound('This request does not exist.');
+  }
+  if (offer.status !== 'Offered' && offer.status !== 'Pending') {
+    throw Errors.conflict('This request is no longer available in the queue.');
   }
   if (offer.talkerPseudonym === listener.pseudonym) {
     throw Errors.conflict('Cannot match with your own support request.');
   }
 
-  await repo.updateSupportRequest(requestId, { status: 'Matched' });
+  // Atomic claim ensures two simultaneous listener accepts cannot both win (FR-MATCH-02)
+  const claimed = await repo.claimSupportRequestForMatch(requestId);
+  if (!claimed) {
+    throw Errors.conflict('This request has already been claimed by another listener.');
+  }
 
   const nowTime = formatTimeNow();
   const session: ChatSession = {
     id: generateShortId('SES'),
-    requestId: offer.id,
-    talkerPseudonym: offer.talkerPseudonym,
+    requestId: claimed.id,
+    talkerPseudonym: claimed.talkerPseudonym,
     listenerPseudonym: listener.pseudonym,
-    language: offer.language,
-    topic: offer.topic,
+    language: claimed.language,
+    topic: claimed.topic,
     startedAt: nowTime,
     dateLabel: formatDateLabel(),
     durationMinutes: 1,
@@ -147,13 +179,16 @@ export async function acceptOffer(
         id: `m-init-${Date.now()}`,
         senderRole: 'listener',
         senderPseudonym: listener.pseudonym,
-        text: `Hi ${offer.talkerPseudonym}. I'm ${listener.pseudonym} and I'm here to listen about ${offer.topic.toLowerCase()} at your pace.`,
+        text: `Hi ${claimed.talkerPseudonym}. I'm ${listener.pseudonym} and I'm here to listen about ${claimed.topic.toLowerCase()} at your pace.`,
         timestamp: nowTime,
       },
     ],
   };
 
-  return repo.createSession(session);
+  const createdSession = await repo.createSession(session);
+  await trackEvent('match_accepted', { match_id: claimed.id });
+  await trackEvent('chat_session_started', { session_id: createdSession.id, mode: 'Private text-only' });
+  return createdSession;
 }
 
 export async function declineOffer(requestId: string): Promise<{ declined: boolean; penalty: false }> {
@@ -274,6 +309,8 @@ export async function endSession(
     JSON.stringify({ type: 'session:ended', sessionId: session.id, session: updated })
   );
 
+  await trackEvent('chat_session_ended', { end_reason: endedBy });
+
   return updated!;
 }
 
@@ -310,6 +347,10 @@ export async function submitFeedback(params: {
       ...(params.comment ? { comment: params.comment } : {}),
       submittedAt: formatDateTimeNow(),
     },
+  });
+  await trackEvent('feedback_submitted', {
+    helpful_flag: Boolean(params.helpful),
+    ...(params.rating ? { rating: params.rating } : {}),
   });
   return updated!;
 }

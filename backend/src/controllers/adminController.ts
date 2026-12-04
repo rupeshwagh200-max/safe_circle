@@ -39,9 +39,31 @@ export const updateAccountStatusController = asyncHandler(async (req: Request, r
   res.status(200).json({ success: true, data: updated });
 });
 
+export const updateAccountRoleController = asyncHandler(async (req: Request, res: Response) => {
+  const updated = await adminService.updateAccountRole({
+    accountId: String(req.params.id),
+    role: req.body.role,
+    reason: req.body.reason,
+    actor: req.auth!.pseudonym,
+    actorRole: req.auth!.role,
+  });
+  res.status(200).json({ success: true, data: updated });
+});
+
 export const listPrivacyRequestsController = asyncHandler(async (_req: Request, res: Response) => {
   const items = await adminService.listPrivacyRequests();
   res.status(200).json({ success: true, data: items });
+});
+
+export const processPrivacyRequestController = asyncHandler(async (req: Request, res: Response) => {
+  const updated = await adminService.processPrivacyRequest({
+    id: String(req.params.id),
+    status: req.body.status,
+    note: req.body.note,
+    actor: req.auth!.pseudonym,
+    role: req.auth!.role,
+  });
+  res.status(200).json({ success: true, data: updated });
 });
 
 export const listAuditLogsController = asyncHandler(async (req: Request, res: Response) => {

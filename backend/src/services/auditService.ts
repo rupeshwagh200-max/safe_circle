@@ -7,9 +7,11 @@ const ROLE_LABELS: Record<UserRole, string> = {
   talker: 'Talker',
   'listener-applicant': 'Listener Applicant',
   'approved-listener': 'Approved Listener',
+  'support-admin': 'Support Admin',
   'trust-safety-admin': 'Trust & Safety Admin',
   'operations-admin': 'Operations Admin',
   'listener-reviewer': 'Listener Reviewer',
+  'platform-super-admin': 'Platform Super Admin',
   analyst: 'Analyst',
 };
 

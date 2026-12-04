@@ -1,4 +1,5 @@
 import type {
+  AnalyticsEvent,
   AuditEvent,
   ChatMessage,
   ChatSession,
@@ -11,7 +12,11 @@ import type {
   SupportRequest,
   UserAccount,
 } from '../models/types.js';
-import type { OtpChallengeRecord, SafeCircleRepository } from './storeInterface.js';
+import type {
+  OtpChallengeRecord,
+  RecoveryChallengeRecord,
+  SafeCircleRepository,
+} from './storeInterface.js';
 import {
   SEED_ACCOUNTS,
   SEED_APPLICATIONS,
@@ -32,6 +37,9 @@ function clone<T>(value: T): T {
 export class MemoryStore implements SafeCircleRepository {
   private users: UserAccount[] = [];
   private otpChallenges = new Map<string, OtpChallengeRecord>();
+  private recoveryChallenges = new Map<string, RecoveryChallengeRecord>();
+  private revokedTokens = new Map<string, number>();
+  private analyticsCounts = new Map<string, number>();
   private supportRequests: SupportRequest[] = [];
   private sessions: ChatSession[] = [];
   private applications: ListenerApplication[] = [];
@@ -49,6 +57,9 @@ export class MemoryStore implements SafeCircleRepository {
   async resetForTest(): Promise<void> {
     this.users = clone(SEED_ACCOUNTS);
     this.otpChallenges.clear();
+    this.recoveryChallenges.clear();
+    this.revokedTokens.clear();
+    this.analyticsCounts.clear();
     this.supportRequests = clone(SEED_REQUESTS);
     this.sessions = clone(SEED_SESSIONS);
     this.applications = clone(SEED_APPLICATIONS);
@@ -101,6 +112,34 @@ export class MemoryStore implements SafeCircleRepository {
     this.otpChallenges.set(key, clone(record));
   }
 
+  async saveRecoveryChallenge(tokenHash: string, record: RecoveryChallengeRecord): Promise<void> {
+    this.recoveryChallenges.set(tokenHash, clone(record));
+  }
+
+  async consumeRecoveryChallenge(tokenHash: string): Promise<RecoveryChallengeRecord | null> {
+    const rec = this.recoveryChallenges.get(tokenHash);
+    if (!rec) return null;
+    this.recoveryChallenges.delete(tokenHash);
+    return clone(rec);
+  }
+
+  async revokeToken(jti: string, expiresAtMs: number): Promise<void> {
+    this.revokedTokens.set(jti, expiresAtMs);
+  }
+
+  async isTokenRevoked(jti: string): Promise<boolean> {
+    return this.revokedTokens.has(jti);
+  }
+
+  async purgeExpiredAuthArtifacts(nowMs: number): Promise<void> {
+    for (const [jti, exp] of this.revokedTokens.entries()) {
+      if (exp < nowMs) this.revokedTokens.delete(jti);
+    }
+    for (const [hash, rec] of this.recoveryChallenges.entries()) {
+      if (rec.expiresAt < nowMs) this.recoveryChallenges.delete(hash);
+    }
+  }
+
   async listSupportRequests(filter?: {
     status?: SupportRequest['status'];
     talkerPseudonym?: string;
@@ -131,6 +170,15 @@ export class MemoryStore implements SafeCircleRepository {
     const idx = this.supportRequests.findIndex((x) => x.id === id);
     if (idx === -1) return null;
     this.supportRequests[idx] = { ...this.supportRequests[idx], ...clone(updates) };
+    return clone(this.supportRequests[idx]);
+  }
+
+  async claimSupportRequestForMatch(requestId: string): Promise<SupportRequest | null> {
+    const idx = this.supportRequests.findIndex(
+      (x) => x.id === requestId && (x.status === 'Offered' || x.status === 'Pending')
+    );
+    if (idx === -1) return null;
+    this.supportRequests[idx] = { ...this.supportRequests[idx], status: 'Matched' };
     return clone(this.supportRequests[idx]);
   }
 
@@ -255,9 +303,32 @@ export class MemoryStore implements SafeCircleRepository {
     return clone(this.privacyRequests.filter((r) => r.pseudonym === pseudonym));
   }
 
+  async findPrivacyRequestById(id: string): Promise<PrivacyRequest | null> {
+    const item = this.privacyRequests.find((r) => r.id === id);
+    return item ? clone(item) : null;
+  }
+
   async createPrivacyRequest(req: PrivacyRequest): Promise<PrivacyRequest> {
     this.privacyRequests.unshift(clone(req));
     return clone(req);
+  }
+
+  async updatePrivacyRequest(
+    id: string,
+    updates: Partial<PrivacyRequest>
+  ): Promise<PrivacyRequest | null> {
+    const idx = this.privacyRequests.findIndex((r) => r.id === id);
+    if (idx === -1) return null;
+    this.privacyRequests[idx] = { ...this.privacyRequests[idx], ...clone(updates) };
+    return clone(this.privacyRequests[idx]);
+  }
+
+  async recordAnalyticsEvent(event: AnalyticsEvent): Promise<void> {
+    this.analyticsCounts.set(event.name, (this.analyticsCounts.get(event.name) || 0) + 1);
+  }
+
+  async getAnalyticsSummary(): Promise<Record<string, number>> {
+    return Object.fromEntries(this.analyticsCounts.entries());
   }
 
   async listAuditEvents(limit = 100): Promise<AuditEvent[]> {

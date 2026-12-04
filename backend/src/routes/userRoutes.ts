@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   createPrivacyRequestController,
+  exportMyDataController,
   getMeController,
   listMyPrivacyRequestsController,
   regeneratePseudonymController,
@@ -25,3 +26,4 @@ userRouter.post(
   validateBody(createPrivacyRequestSchema),
   createPrivacyRequestController
 );
+userRouter.get('/me/export', exportMyDataController);
