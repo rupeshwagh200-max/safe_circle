@@ -36,7 +36,7 @@ export const env = {
   nodeEnv,
   isProd,
   isTest: nodeEnv === 'test',
-  port: Number(process.env.PORT || 4000),
+  port: Number(process.env.PORT) || 4000,
   corsOrigins: (process.env.CORS_ORIGIN || 'http://localhost:3000')
     .split(',')
     .map((o) => o.trim())

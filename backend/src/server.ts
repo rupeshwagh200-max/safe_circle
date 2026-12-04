@@ -9,7 +9,6 @@ import { startBackgroundWorker, stopBackgroundWorker } from './jobs/backgroundWo
 import { initRepository } from './repositories/index.js';
 
 async function bootstrap() {
-  await Promise.all([connectDatabase(), initPubSub()]);
   await initRepository();
   startBackgroundWorker();
 
@@ -17,9 +16,31 @@ async function bootstrap() {
   const server = http.createServer(app);
   attachWebSocketHub(server);
 
-  server.listen(env.port, '0.0.0.0', () => {
-    logger.info(`SafeCircle backend listening on 0.0.0.0:${env.port}`, { env: env.nodeEnv });
+  await new Promise<void>((resolve) => {
+    server.listen(env.port, '0.0.0.0', () => {
+      logger.info(`SafeCircle backend listening on 0.0.0.0:${env.port}`, { env: env.nodeEnv });
+      resolve();
+    });
   });
+
+  const [dbConnected] = await Promise.all([
+    connectDatabase().catch((err) => {
+      logger.error('MongoDB connection failed; continuing with in-memory store', {
+        error: err instanceof Error ? err.message : String(err),
+      });
+      return false;
+    }),
+    initPubSub().catch((err) => {
+      logger.error('Redis connection failed; continuing with in-memory pub/sub', {
+        error: err instanceof Error ? err.message : String(err),
+      });
+      return null;
+    }),
+  ]);
+
+  if (dbConnected) {
+    await initRepository();
+  }
 
   const shutdown = async () => {
     logger.info('Shutting down SafeCircle backend...');
