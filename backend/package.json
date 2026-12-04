@@ -8,6 +8,7 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "lint": "tsc --noEmit",
+    "seed": "tsx src/scripts/seed.ts",
     "test": "vitest run",
     "test:watch": "vitest"
   },
